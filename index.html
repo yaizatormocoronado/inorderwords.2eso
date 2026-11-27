@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Order Words · English Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de aula alegre, claro y motivador para 2º ESO
+   IDEA: una "consola" de misiones por unidad del libro
+   PICTURE: tarjetas de unidad con su color y el tablero de preguntas
+   COLOUR+TYPE: cada unidad tiene su color; Nunito redondeada
+   LAYOUT: cabecera de color, panel blanco, rejilla de misiones */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef2fb,#0f1320);--card:light-dark(#fff,#1a2033);--ink:light-dark(#17203a,#e9edf7);
+ --muted:light-dark(#5d6782,#a3acc4);--line:light-dark(#dfe5f2,#2c3450);--soft:light-dark(#f4f7fd,#222a41);
+ --ok:#1f9d5c;--okbg:light-dark(#e3f7ec,#173a2a);--bad:#d6334a;--badbg:light-dark(#fde7ea,#41202a);
+ --c1:#3157d5;--c2:#5b8cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+header.top{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border-radius:22px;padding:22px 26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 30px -12px var(--c1);transition:background .4s}
+.top .brand{font-size:12px;font-weight:800;letter-spacing:.04em;opacity:.9}
+.top h1{margin:2px 0;font-size:clamp(26px,4vw,38px);line-height:1.1;font-weight:900}
+.top p{margin:0;opacity:.95;font-weight:700}
+.logo{flex:none;height:76px;min-width:76px;max-width:200px;background:#fff;border-radius:18px;display:grid;place-items:center;padding:8px 12px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
+.logo img{max-height:60px;max-width:176px;display:block}.logo img+.wm{display:none}
+.wm{font-weight:900;font-size:15px;line-height:1.05;color:var(--c1);text-align:center}
+.top .grow{flex:1 1 260px}
+.pill{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 16px;font-weight:800;white-space:nowrap}
+.pill.btn{color:#fff}
+.panel{background:var(--card);border-radius:22px;padding:22px clamp(14px,3vw,28px);margin-top:16px;box-shadow:0 4px 20px -10px rgba(20,30,70,.25)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h2{margin:0;font-size:24px;font-weight:900}
+.sub{margin:2px 0 0;color:var(--muted);font-size:15px}
+select{font:inherit;font-weight:700;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:44px;font-size:16px}
+label.sel{font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.card{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px;transition:transform .15s,box-shadow .15s,border-color .15s;min-height:150px}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px var(--c1);border-color:var(--c2)}
+.card .ic{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;margin-bottom:6px}
+.card b{font-size:17px;line-height:1.2}
+.card small{color:var(--muted);font-size:13.5px;line-height:1.35}
+.card .meta{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted);font-weight:700}
+.card.exam{background:light-dark(#fff8e1,#2d2714);border-color:#f0c64a}
+.ucard{border:0;border-radius:20px;padding:18px;color:#fff;min-height:170px;display:flex;flex-direction:column;gap:6px;text-align:left;box-shadow:0 10px 24px -14px rgba(0,0,0,.5);transition:transform .15s}
+.ucard:hover{transform:translateY(-4px) rotate(-.4deg)}
+.ucard .num{font-size:13px;font-weight:900;opacity:.9}
+.ucard .t{font-size:22px;font-weight:900;line-height:1.1}
+.ucard .es{opacity:.92;font-weight:700;font-size:14px}
+.ucard .big{font-size:34px;line-height:1}
+.ucard .meta{margin-top:auto;font-size:13px;font-weight:800;background:rgba(255,255,255,.2);border-radius:10px;padding:5px 9px;align-self:flex-start}
+.back{background:var(--soft);border:0;border-radius:12px;padding:10px 14px;font-weight:800;min-height:44px}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800}
+.bar{height:8px;background:var(--soft);border-radius:9px;margin:14px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:9px;transition:width .3s}
+.kicker{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.06em}
+.q{font-size:clamp(21px,3vw,28px);font-weight:900;margin:6px 0 18px;line-height:1.25;text-wrap:balance}
+.q .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--c2);margin:0 4px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;font-weight:800;min-height:56px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--c2);background:var(--soft)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-size:14px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}.opt.bad .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.write{display:flex;gap:10px;flex-wrap:wrap}
+.write input{flex:1 1 220px;font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+.write input.ok{border-color:var(--ok);background:var(--okbg)}.write input.bad{border-color:var(--bad);background:var(--badbg)}
+.go{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border:0;border-radius:14px;padding:12px 22px;font-weight:900;min-height:48px}
+.fb{margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:700;display:none}
+.fb.ok{display:block;background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{display:block;background:var(--badbg);border-left:5px solid var(--bad)}
+.next{margin-top:16px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.res{text-align:center;padding:10px 0}
+.res .score{font-size:clamp(48px,9vw,76px);font-weight:900;line-height:1;background:linear-gradient(120deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars{font-size:34px;letter-spacing:4px;margin:6px 0}
+.mist{text-align:left;margin-top:20px;display:grid;gap:8px}
+.mist div{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+.mist em{font-style:normal;color:var(--ok);font-weight:900}
+.mist s{color:var(--bad)}
+.streak{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lvb{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;min-height:64px}
+.lvb b{font-size:18px;font-weight:900}.lvb small{color:var(--muted);font-weight:700;font-size:13.5px}
+.lvb.on{border-color:var(--c1);background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff}.lvb.on small{color:rgba(255,255,255,.9)}
+.card.hot{border-color:#e2463c;background:light-dark(#fff1ef,#331c1c)}
+.clock{position:relative;height:26px;background:var(--soft);border-radius:9px;overflow:hidden;margin:-6px 0 16px}
+.clock i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#f2a93b,#f6c85f);transition:width .2s linear}
+.clock.low i{background:#e2463c}
+.clock span{position:relative;display:block;text-align:center;font-weight:900;font-size:14px;line-height:26px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+@media(max-width:600px){.lv{grid-template-columns:1fr}.opts{grid-template-columns:1fr}header.top{padding:18px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.card{min-height:130px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top" id="hdr">
+  <div class="logo"><img src="logo.png" alt="In Order Words" onerror="this.remove()"><span class="wm">In Order<br>Words</span></div>
+  <div class="grow">
+    <div class="brand">IN ORDER WORDS · ENGLISH GAMES · SYNCHRONIZE 2</div>
+    <h1 id="htitle">🎮 English Challenge</h1>
+    <p id="hsub">Choose a unit from your book and complete the missions</p>
+  </div>
+  <div class="pill" id="stars">⭐ 0 correct answers</div>
+</header>
+<main class="panel" id="app"></main>
+<footer>© In Order Words · English Games · Content based on Synchronize 2 (Oxford University Press) · Units 1–8</footer>
+</div>
+<script>
+// ===== Question bank · Synchronize 2 (Oxford) · Units 1–8 =====
+// Line format: question|answer|wrong1|wrong2|wrong3|tip
+// kind "fix" (Challenge only): correct sentence|wrong1|wrong2|wrong3|tip
+const UNITS = [
+{ n:1, title:"Then and now", tag:"Past simple, was / were, feelings", icon:"⏳", c1:"#3157d5", c2:"#5b8cff",
+  missions:[
+  { id:"opp", icon:"🔄", name:"Opposite verbs", sub:"agree / disagree · buy / sell", kind:"opposites",
+    pairs:[["agree","disagree","estar de acuerdo","no estar de acuerdo"],["appear","disappear","aparecer","desaparecer"],["borrow","lend","pedir prestado","prestar"],["buy","sell","comprar","vender"],["connect","disconnect","conectar","desconectar"],["win","lose","ganar","perder"],["receive","send","recibir","enviar"],["save","spend","ahorrar","gastar"]],
+    lines:`Can I ___ your pen? I left mine at home.|borrow|lend|sell|save|Borrow = take something from another person for a short time.
+I can ___ you my bike this weekend.|lend|borrow|receive|win|Lend = give something to another person for a short time.
+I ___ an email from my cousin yesterday.|received|sent|lent|spent|Receive = get something that someone sends you.
+I don't ___ with you. I think the film was boring.|agree|connect|appear|save|I don't agree = I have a different opinion.
+My team didn't ___ the match. We lost 3–0.|win|lose|sell|buy|Win ↔ lose.
+I want to ___ money to buy a new phone.|save|spend|lend|send|Save money = keep it for later.
+The magician made the coin ___.|disappear|disconnect|disagree|receive|Disappear = you can't see it any more.
+Please ___ your phone to the Wi-Fi.|connect|appear|agree|lend|Connect to the Wi-Fi.
+The shop ___ old video games for 5 euros.|sells|buys|borrows|receives|The shop gives games for money → sells.
+We ___ too much money on sweets last week.|spent|saved|sold|lent|Spend money on something → spent (past).` },
+  { id:"feel", icon:"😊", name:"Feelings", sub:"10 adjectives and translations", kind:"vocab",
+    pairs:[["annoyed","molesto/a"],["bored","aburrido/a"],["embarrassed","avergonzado/a"],["excited","emocionado/a"],["relaxed","relajado/a"],["scared","asustado/a"],["surprised","sorprendido/a"],["tired","cansado/a"],["unhappy","infeliz"],["worried","preocupado/a"]],
+    lines:`I fell over in front of the whole class. I was so ___!|embarrassed|relaxed|bored|excited|Embarrassed = you feel silly in front of other people.
+We're going to Disneyland tomorrow! I'm really ___.|excited|bored|tired|annoyed|Excited = very happy about something in the future.
+There was nothing to do at the party. I was ___.|bored|scared|surprised|worried|Bored = nothing interesting to do.
+I didn't sleep last night, so I'm very ___ today.|tired|excited|surprised|relaxed|Tired = you need to sleep or rest.
+My brother broke my headphones. I'm really ___ with him.|annoyed|relaxed|excited|bored|Annoyed = a little angry.
+I've got an exam tomorrow and I haven't studied. I'm ___.|worried|relaxed|bored|surprised|Worried = you think something bad will happen.
+I heard a strange noise in the dark. I was ___.|scared|relaxed|bored|tired|Scared = afraid.
+I didn't know about the party. I was very ___!|surprised|bored|tired|unhappy|Surprised = you didn't expect it.
+On holiday I lie on the beach and feel ___.|relaxed|worried|scared|annoyed|Relaxed = calm, no stress.
+She lost her dog and she's very ___.|unhappy|relaxed|excited|surprised|Unhappy = sad.` },
+  { id:"past", icon:"✍️", name:"Past simple", sub:"Regular and irregular verbs", kind:"forms",
+    head:"Past simple of", table:[["go","went"],["have","had"],["buy","bought"],["sell","sold"],["win","won"],["lose","lost"],["send","sent"],["lend","lent"],["spend","spent"],["see","saw"],["make","made"],["take","took"],["come","came"],["get","got"],["give","gave"],["write","wrote"],["eat","ate"],["drink","drank"],["find","found"],["hide","hid"],["leave","left"],["know","knew"],["think","thought"],["teach","taught"],["swim","swam"],["run","ran"],["say","said"],["tell","told"],["play","played"],["study","studied"],["stop","stopped"],["live","lived"],["try","tried"],["plan","planned"],["agree","agreed"],["watch","watched"],["travel","travelled"],["carry","carried"]],
+    lines:`I ___ to the cinema last Saturday.|went|go|goed|gone|Go → went (irregular).
+She ___ her homework yesterday.|didn't do|didn't did|don't did|not did|Negative: didn't + base form.
+___ you watch the match last night?|Did|Do|Were|Was|Questions: Did + subject + base form.
+We ___ a lot of photos on our trip.|took|taked|take|tooked|Take → took.
+My dad ___ his old car last month.|sold|selled|sell|sould|Sell → sold.
+They ___ in London for three years.|lived|livd|liveed|live|Verbs ending in -e: just add -d.
+He ___ for his exams all weekend.|studied|studyed|studed|study|Consonant + y → -ied.
+The bus ___ in front of the school.|stopped|stoped|stopt|stop|Short CVC verbs double the last consonant.
+Did you buy a new phone? – No, I ___.|didn't|don't|wasn't|did|Short answer: No, I didn't.
+Where ___ you go on holiday last year?|did|were|do|was|Wh- word + did + subject + base form.
+I didn't ___ the answer.|know|knew|known|knows|After didn't, use the base form.
+She ___ me a postcard from Italy.|sent|sended|send|sant|Send → sent.` },
+  { id:"was", icon:"🕒", name:"Was / Were", sub:"Affirmative, negative and questions", kind:"lines",
+    lines:`I ___ at home yesterday evening.|was|were|am|be|I / he / she / it → was.
+They ___ very tired after the trip.|were|was|are|be|We / you / they → were.
+The film ___ really boring.|was|were|did|is|The film = it → was.
+___ you at school yesterday?|Were|Was|Did|Are|You → were.
+My grandparents ___ born in 1955.|were|was|did|are|They were born…
+The museum ___ open on Monday. It was closed.|wasn't|weren't|didn't|isn't|Singular negative: wasn't.
+We ___ late for class. We arrived early.|weren't|wasn't|didn't|aren't|Plural negative: weren't.
+___ your sister at the party?|Was|Were|Did|Is|She → was.
+Were they happy? – Yes, they ___.|were|was|did|are|Short answer: Yes, they were.
+Was it cold? – No, it ___.|wasn't|weren't|didn't|isn't|Short answer: No, it wasn't.
+Where ___ you last weekend?|were|was|did|are|Wh- word + were + you.
+I ___ scared, but my friends were.|wasn't|weren't|didn't|not was|I → wasn't.
+Who ___ your first teacher?|was|were|did|are|Who + was (singular).
+Mobile phones ___ very big in the 1990s.|were|was|did|are|Mobile phones (plural) → were.
+It ___ very hot yesterday.|was|were|did|is|It → was.
+You ___ at the cinema. I saw you at the park!|weren't|wasn't|didn't|aren't|You → weren't.
+___ the teachers happy with the results?|Were|Was|Did|Are|The teachers (they) → were.
+How old ___ you in 2020?|were|was|did|are|How old were you…?
+My first phone ___ very expensive.|wasn't|weren't|didn't|isn't|Phone (it) → wasn't.
+We ___ really excited about the trip.|were|was|did|are|We → were.` },
+  { id:"there", icon:"🏠", name:"There was / were", sub:"Singular and plural", kind:"lines",
+    lines:`There ___ a big park near my old house.|was|were|is|had|Singular → there was.
+There ___ lots of people at the concert.|were|was|are|had|Plural → there were.
+There ___ any smartphones in 1985.|weren't|wasn't|didn't|aren't|Plural negative → there weren't any.
+There ___ a cinema in my village. There was only a library.|wasn't|weren't|didn't|isn't|Singular negative → there wasn't.
+___ there a swimming pool at your school?|Was|Were|Did|Is|Singular question: Was there…?
+___ there any computers in the classroom?|Were|Was|Did|Are|Plural question: Were there any…?
+Was there a TV in your room? – Yes, there ___.|was|were|did|is|Yes, there was.
+Were there any shops? – No, there ___.|weren't|wasn't|didn't|aren't|No, there weren't.
+There ___ some milk in the fridge this morning.|was|were|are|had|Milk is uncountable → was.
+How many students ___ there in your class last year?|were|was|did|are|How many + plural → were there.
+There ___ much traffic in the town fifty years ago.|wasn't|weren't|didn't|aren't|Traffic is uncountable → wasn't.
+There ___ two old photos inside the time capsule.|were|was|is|had|Two photos (plural) → were.
+___ there a lot of snow last winter?|Was|Were|Did|Is|Snow is uncountable → Was there…?
+There ___ three cafés in the square.|were|was|is|had|Three cafés (plural) → were.
+There ___ anything in the box. It was empty.|wasn't|weren't|didn't|isn't|Anything → singular → wasn't.
+There ___ some old coins inside the capsule.|were|was|is|had|Coins (plural) → were.
+How much money ___ there in the box?|was|were|did|are|How much + uncountable → was.
+There ___ a problem with the computer, but we fixed it.|was|were|had|is|A problem (singular) → was.` },
+  { id:"caps", icon:"📦", name:"Time capsules", sub:"Unit vocabulary", kind:"vocab",
+    pairs:[["close","cerrar"],["container","recipiente, contenedor"],["discover","descubrir"],["hide","esconder"],["include","incluir"],["inside","dentro"],["items","objetos"],["outside","fuera"],["safe","seguro/a"]],
+    lines:`Choose a strong ___, like a metal box.|container|item|outside|safe|Container = a box or something you put things in.
+Put the photos ___ the box.|inside|outside|safe|close|Inside = in the box.
+___ some letters and photos about your life.|Include|Hide|Discover|Close|Include = make something part of a group.
+___ the box in a place where nobody can find it.|Hide|Include|Discover|Close|Hide = put something where people can't see it.
+Keep the capsule in a ___ place.|safe|inside|close|container|Safe = protected from danger.
+Choose some interesting ___ to put in the box: a CD, a magazine…|items|containers|insides|safes|Items = things, objects.
+In 2050, people will ___ our time capsule.|discover|hide|close|include|Discover = find something for the first time.
+___ the box carefully so water can't get in.|Close|Discover|Include|Hide|Close ↔ open.
+Write the date on the ___ of the box.|outside|inside|safe|item|Outside ↔ inside.` },
+  { id:"time", icon:"📅", name:"Time expressions", sub:"yesterday, last week, ago…", kind:"lines",
+    lines:`I saw Tom ___ morning.|yesterday|last|ago|before|Yesterday morning / afternoon / evening.
+We went to Paris ___ summer.|last|yesterday|ago|past|Last summer / week / year.
+I started secondary school two years ___.|ago|last|before|yesterday|Period of time + ago.
+My mum was born ___ 1980.|in|on|at|ago|In + year.
+We had a test ___ Monday.|on|in|at|last|On + day of the week.
+I went to bed late ___ night.|last|yesterday|ago|in|Last night (not "yesterday night").
+The party was ___ the weekend.|at|in|on|ago|At the weekend (British English).
+Dinosaurs lived millions of years ___.|ago|last|before|past|Millions of years ago.
+I phoned my grandma ___ ago.|an hour|last hour|yesterday|in an hour|An hour ago.
+She moved to Madrid ___ month.|last|ago|yesterday|in|Last month.
+The museum opened ___ the 1990s.|in|on|at|ago|In + decade: in the 1990s.
+We met ___ 5 o'clock.|at|in|on|ago|At + time.
+I finished my project three days ___.|ago|last|before|past|Three days ago.
+We played tennis ___ Friday afternoon.|on|in|at|ago|On + day + part of the day.
+I got my first bike ___ I was six.|when|ago|last|in|When I was six…
+She didn't come to school ___ week.|last|ago|yesterday|in|Last week.
+___ afternoon we went to the beach.|Yesterday|Last|Ago|In|Yesterday afternoon.
+My parents got married ___ 2005.|in|on|at|ago|In + year.` },
+  { id:"sugg", icon:"💬", name:"Key phrases", sub:"Making and responding to suggestions", kind:"lines",
+    lines:`___ about choosing a sports hero?|How|What|Why|Let's|How about + -ing…?
+Why ___ we choose a human rights hero?|don't|not|didn't|aren't|Why don't we…?
+We ___ choose a famous scientist.|could|about|let's|rather|We could + base form.
+___ think of something else instead.|Let's|How|Why|Could|Let's + base form.
+That's a great ___!|idea|think|keen|rather|That's a great idea! = you agree.
+I'm not so ___ on that idea.|keen|sure|good|great|Not keen on = you don't really like it.
+I'd ___ not write about the environment again.|rather|better|prefer|like|I'd rather not… = I prefer not to…
+How about ___ a film about the 90s?|making|make|to make|made|How about + -ing.
+A: Let's go to the museum. B: That ___ good!|sounds|listens|hears|says|That sounds good!
+Which phrase shows you DON'T agree?|I'm not sure about that.|That sounds good.|That's a great idea!|Good idea!|A polite way to say no.
+Why don't we ___ a video?|make|making|to make|made|Why don't we + base form.
+Let's ___ a photo of the school.|take|taking|to take|took|Let's + base form.
+I'm not sure ___ that.|about|of|on|with|I'm not sure about that.
+We could ___ the museum.|visit|visiting|to visit|visited|Could + base form.
+I'd rather ___ a different topic.|choose|choosing|to choose|chose|I'd rather + base form.
+A: Let's write about a sports hero. B: That's a great ___!|idea|think|keen|sound|That's a great idea!` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`I didn't see the film yesterday.|I didn't saw the film yesterday.|I don't saw the film yesterday.|I not see the film yesterday.|Didn't + base form.
+There were a lot of people at the party.|There was a lot of people at the party.|There were a lot of people in the party yesterday ago.|There was lots people at the party.|People is plural → there were.
+We were very excited about the trip.|We was very excited about the trip.|We were very exciting about the trip.|We were very excite about the trip.|Feelings: -ed adjectives.
+Can I borrow your ruler, please?|Can I lend your ruler, please?|Can you borrow me your ruler?|Can I borrowed your ruler?|Borrow = take; lend = give.
+I went to Rome two years ago.|I went to Rome ago two years.|I went to Rome before two years.|I go to Rome two years ago.|Period + ago.
+Where did you go last summer?|Where you went last summer?|Where did you went last summer?|Where went you last summer?|Wh- + did + subject + base form.
+She studied a lot for the test.|She studyed a lot for the test.|She studied a lot for the test yesterday ago.|She did studied a lot for the test.|study → studied.
+Was your brother at home?|Were your brother at home?|Did your brother at home?|Was your brother at home yesterday ago?|Brother = he → was.` }
+  ]},
+
+{ n:2, title:"Art and design", tag:"Past continuous, materials, art", icon:"🎨", c1:"#c2378a", c2:"#ff7ab8",
+  missions:[
+  { id:"adj", icon:"✨", name:"Adjectives and synonyms", sub:"huge, enormous, awful…", kind:"synonyms",
+    pairs:[["attractive","atractivo/a","A"],["pretty","bonito/a","A"],["awful","espantoso/a","B"],["terrible","terrible","B"],["bright","brillante, vivo (color)","C"],["colourful","colorido/a","C"],["brilliant","genial","D"],["incredible","increíble","D"],["enormous","enorme","E"],["huge","gigantesco/a","E"],["strange","extraño/a","F"],["unusual","poco común","F"]],
+    lines:`The painting is ___ – it's 10 metres tall!|enormous|pretty|strange|bright|Enormous / huge = very big.
+The exhibition was ___. I loved it!|brilliant|awful|terrible|strange|Brilliant = very, very good.
+The concert was ___. The music was too loud and bad.|awful|brilliant|incredible|pretty|Awful = very bad.
+Her dress has lots of ___ colours: red, yellow and orange.|bright|huge|awful|unusual|Bright colours are strong and vivid.
+That's a very ___ sculpture. I've never seen one like it.|unusual|pretty|huge|terrible|Unusual / strange = not common.
+The garden is full of ___ flowers.|pretty|awful|enormous|terrible|Pretty = nice to look at.` },
+  { id:"mat", icon:"🧶", name:"Materials", sub:"wood, glass, wool…", kind:"vocab",
+    pairs:[["cardboard","cartón"],["cotton","algodón"],["glass","vidrio, cristal"],["leather","cuero"],["metal","metal"],["paper","papel"],["plastic","plástico"],["wood","madera"],["wool","lana"]],
+    lines:`My jumper is warm because it's made of ___.|wool|glass|metal|cardboard|Wool comes from sheep.
+Windows are usually made of ___.|glass|wool|leather|cotton|You can see through glass.
+Most T-shirts are made of ___.|cotton|glass|metal|wood|Cotton comes from a plant.
+The table is made of ___ from an old tree.|wood|plastic|wool|leather|Wood comes from trees.
+These boots are made of ___.|leather|glass|paper|cardboard|Leather comes from animal skin.
+We made a robot from old ___ boxes.|cardboard|glass|leather|wool|Cardboard = thick, strong paper.
+Don't use ___ bags. They're bad for the oceans.|plastic|wool|cotton|wood|Plastic pollutes the sea.
+Cars are mainly made of ___.|metal|wool|paper|cotton|Metal is hard and strong.` },
+  { id:"arts", icon:"🖌️", name:"Arts and artists", sub:"painting → painter", kind:"agent",
+    pairs:[["dance","dancer","danza","bailarín/a"],["design","designer","diseño","diseñador/a"],["illustration","illustrator","ilustración","ilustrador/a"],["music","musician","música","músico/a"],["painting","painter","pintura","pintor/a"],["photography","photographer","fotografía","fotógrafo/a"],["sculpture","sculptor","escultura","escultor/a"],["street art","street artist","arte urbano","artista urbano/a"]] },
+  { id:"pc", icon:"🎬", name:"Past continuous", sub:"was / were + -ing", kind:"lines",
+    lines:`At 8 o'clock I ___ breakfast.|was having|were having|had having|was have|I + was + -ing.
+They ___ football when it started to rain.|were playing|was playing|played|were play|They + were + -ing.
+What ___ you doing at 10 p.m. last night?|were|was|did|are|What were you doing…?
+She ___ watching TV. She was reading.|wasn't|weren't|didn't|isn't|She + wasn't + -ing.
+We ___ listening to the teacher. We were talking!|weren't|wasn't|didn't|aren't|We + weren't + -ing.
+___ it raining when you left school?|Was|Were|Did|Is|Question: Was it + -ing…?
+Were you sleeping? – No, I ___.|wasn't|weren't|didn't|was|No, I wasn't.
+The artist ___ a portrait of a woman.|was painting|were painting|was paint|painting|The artist (he/she) → was + -ing.
+The sun ___ and the birds were singing.|was shining|were shining|shined|was shine|Describing a scene in the past.
+Spelling: run → ___|running|runing|runnig|runned|Short CVC verbs double the consonant.
+Spelling: make → ___|making|makeing|makking|maked|Drop the final -e.
+Spelling: lie → ___|lying|lieing|liing|lyeing|-ie → -ying.
+My parents ___ dinner at 9 p.m. yesterday.|were cooking|was cooking|cooked|cooking|They → were + -ing.
+What ___ she wearing at the party?|was|were|did|is|What was she wearing?
+It ___ snowing this morning.|was|were|did|is|It → was + -ing.
+I ___ my homework at 7 p.m. I finished at 8.|was doing|were doing|did doing|was do|I + was + -ing.
+The students ___ to music in the art class.|were listening|was listening|listened to|were listen|Students → were + -ing.
+Spelling: swim → ___|swimming|swiming|swimmming|swimed|Short CVC verb → double m.
+Was he sleeping? – Yes, he ___.|was|were|did|is|Yes, he was.
+Why ___ you laughing in class?|were|was|did|are|Why were you…?` },
+  { id:"ps", icon:"⚡", name:"Past continuous vs past simple", sub:"when, while, as", kind:"lines",
+    lines:`I was walking home when I ___ my friend.|saw|was seeing|see|seen|Long action (continuous) + short action (simple).
+While she ___, the phone rang.|was cooking|cooked|cooks|is cooking|While + long action in the past continuous.
+The lights went out ___ we were watching the film.|while|when|during|then|While + past continuous.
+I ___ my phone when I was running for the bus.|dropped|was dropping|drop|droped|Short action = past simple.
+As I was painting, my cat ___ on the picture.|jumped|was jumping|jumps|jump|As = while; the interruption is past simple.
+What were you doing when the teacher ___ in?|came|was coming|come|comes|Interruption → past simple.
+They were sleeping ___ the fire alarm rang.|when|while|as|during|Short action → when.
+She ___ when she fell off her bike.|was cycling|cycled|cycles|is cycling|Action in progress → past continuous.
+He broke his leg while he ___ .|was skiing|skied|skis|was ski|While + past continuous.
+I ___ a photo of the street artist as he was painting.|took|was taking|take|taked|Short, complete action → past simple.
+I was having a shower when the doorbell ___.|rang|was ringing|ring|ringed|Interruption → past simple.
+While we ___ the museum, it started to snow.|were visiting|visited|was visiting|visit|We → were + -ing.
+When I arrived, my friends ___ dinner.|were having|had|have|was having|Action in progress when I arrived.
+She saw a famous painter while she ___ in Paris.|was walking|walked|walks|were walking|While + past continuous.
+When the teacher came in, we ___.|were talking|talked|talk|was talking|Action in progress → past continuous.
+I ___ my arm while I was playing rugby.|broke|was breaking|break|broken|Short action → past simple.
+As we were leaving the gallery, it ___ to rain.|started|was starting|starts|start|Interruption → past simple.
+What ___ when the lights went out?|were you doing|did you do|you were doing|was you doing|Action in progress → were you doing.
+He ___ a picture when his pencil broke.|was drawing|drew|draws|were drawing|While drawing… → past continuous.
+I met my best friend while I ___ on holiday.|was|were|am|did|While I was on holiday.` },
+  { id:"photo", icon:"🖼️", name:"Describing a photo", sub:"Key phrases", kind:"lines",
+    lines:`This photo ___ a busy market.|shows|sees|looks|is|This photo shows…
+___ the right, there's a big tree.|On|In|At|To|On the right / on the left.
+I can see a mountain in the ___.|background|backside|behind|back|In the background = at the back of the picture.
+There are two children in the ___.|foreground|front|before|forward|In the foreground = at the front of the picture.
+In the ___, there's a fountain.|middle|centre of|between|medium|In the middle.
+The person ___ the left is wearing a hat.|on|in|at|to|The person on the left…
+The cat is ___ top of the car.|on|in|at|over|On top of.
+___ to the bench, there's a dog.|Next|Near|Behind|Beside|Next to.
+They ___ having a picnic.|are|is|was|be|Say what's happening: present continuous.
+It ___ like a sunny day.|looks|sees|watches|shows|It looks like…
+___ the background, there are some hills.|In|On|At|To|In the background.
+The dog is ___ the table. It's sleeping there.|under|on top|in the middle|next|Under = below.
+There's a man standing ___ front of the shop.|in|on|at|to|In front of.
+The tree is ___ the house. You can't see the back door.|behind|in front|on top|next|Behind = at the back of.
+I ___ see three people in this photo.|can|am|do|have|I can see…
+On the ___, there's a red car.|left|right side of|middle of|top|On the left.` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`I was reading when my phone rang.|I was reading when my phone was ring.|I read when my phone was ringing.|I were reading when my phone rang.|Long action (continuous) + interruption (simple).
+They were painting the wall.|They was painting the wall.|They were paint the wall.|They were painted the wall.|They + were + -ing.
+What were you doing at 9 o'clock?|What did you doing at 9 o'clock?|What you were doing at 9 o'clock?|What was you doing at 9 o'clock?|What + were + you + -ing?
+The sculpture is enormous.|The sculpture is very enormous.|The sculpture is enormously.|The sculpture are enormous.|Enormous is already "very big".
+She was running and fell over.|She was run and fell over.|She running and fell over.|She was runing and fell over.|run → running.
+The bag is made of leather.|The bag is made from leather of.|The bag is make of leather.|The bag is made in leather.|Be made of + material.
+While I was swimming, it started to rain.|While I swam, it was starting to rain.|While I was swiming, it started to rain.|When I was swimming, it was start to rain.|While + past continuous.
+My cousin is a famous photographer.|My cousin is a famous photography.|My cousin is a famous photographist.|My cousin is a famous photograph.|The person → photographer.` }
+  ]},
+
+{ n:3, title:"Fresh air", tag:"Will / won't, first conditional, outdoors", icon:"🌳", c1:"#1e8a5a", c2:"#45c986",
+  missions:[
+  { id:"act", icon:"🚴", name:"Outdoor activities", sub:"cycling, jogging, rowing…", kind:"vocab",
+    pairs:[["cycling","montar en bici"],["drone flying","volar drones"],["free running","free running (parkour)"],["Frisbee throwing","lanzar el frisbi"],["in-line skating","patinaje en línea"],["jogging","hacer footing"],["kite flying","volar cometas"],["microscooting","montar en patinete"],["rowing","remo"],["working out","hacer ejercicio / entrenar"]],
+    lines:`You need a boat and oars for ___.|rowing|jogging|cycling|kite flying|Rowing = moving a boat with oars.
+You need wind for ___.|kite flying|working out|rowing|jogging|A kite needs wind to fly.
+You jump over walls and run through the city in ___.|free running|rowing|kite flying|cycling|Free running is also called parkour.
+For ___ you need a remote control and a camera in the sky.|drone flying|in-line skating|rowing|jogging|A drone flies in the sky.
+You use a small scooter for ___.|microscooting|rowing|jogging|drone flying|A microscooter is a small scooter.
+Lifting weights at the outdoor gym is ___.|working out|kite flying|rowing|cycling|Work out = do exercise.
+You need a helmet and a bike for ___.|cycling|rowing|jogging|kite flying|Cycling = riding a bike.
+Running slowly in the park is ___.|jogging|rowing|skating|flying|Jogging = running slowly.` },
+  { id:"ev", icon:"🎡", name:"Outdoor events", sub:"carnival, fun run, concert…", kind:"vocab",
+    pairs:[["arts and crafts market","mercado de artesanía"],["carnival","carnaval"],["car show","exposición de coches"],["charity football match","partido de fútbol benéfico"],["concert","concierto"],["food truck festival","festival de food trucks"],["fun fair","feria (de atracciones)"],["fun run","carrera popular"],["music festival","festival de música"],["outdoor cinema","cine al aire libre"]],
+    lines:`We watched a film under the stars at the ___.|outdoor cinema|fun run|car show|carnival|Outdoor = outside.
+People run for fun – and in costumes! – in a ___.|fun run|car show|concert|crafts market|A fun run is a race for everybody.
+You can buy handmade jewellery at the ___.|arts and crafts market|fun fair|fun run|car show|Crafts = things made by hand.
+I went on the big wheel at the ___.|fun fair|concert|car show|fun run|A fun fair has rides.
+The money from the ___ will help a hospital.|charity football match|outdoor cinema|fun fair|car show|Charity = helping people in need.
+You can try food from many countries at the ___.|food truck festival|car show|fun run|concert|Food trucks sell food in the street.
+People wear costumes and dance in the street at the ___.|carnival|car show|outdoor cinema|crafts market|Carnival = a street party with costumes.` },
+  { id:"park", icon:"🦆", name:"Park features", sub:"bench, path, playground…", kind:"vocab",
+    pairs:[["bench","banco (para sentarse)"],["bridge","puente"],["café","cafetería"],["duck pond","estanque de patos"],["lake","lago"],["open-air theatre","teatro al aire libre"],["outdoor gym","gimnasio al aire libre"],["path","camino, sendero"],["picnic area","zona de pícnic"],["playground","parque infantil"],["skate park","pista de skate"]],
+    lines:`Let's sit on that ___ and rest.|bench|bridge|path|pond|A bench is a long seat.
+Little children play on the swings in the ___.|playground|outdoor gym|lake|bridge|A playground has swings and slides.
+We walked over the ___ to cross the river.|bridge|bench|path|playground|A bridge goes over water.
+Follow the ___ to get to the lake.|path|bench|bridge|pond|A path is a small road for walking.
+We had sandwiches in the ___.|picnic area|skate park|outdoor gym|duck pond|Picnic = eating outside.
+Don't throw bread into the ___! It's bad for the birds.|duck pond|bench|café|path|Ducks live in a pond.` },
+  { id:"will", icon:"🔮", name:"Will / won't", sub:"Predictions", kind:"lines",
+    lines:`I think it ___ sunny tomorrow.|will be|is being|will is|be|Prediction: will + base form.
+Don't worry. You ___ the exam.|will pass|pass will|will passing|passed|Will + base form (no "to").
+People ___ drive petrol cars in 2060.|won't|willn't|don't will|aren't|Will not = won't.
+___ robots do our homework in the future?|Will|Do|Are|Did|Question: Will + subject + base form?
+Will it rain tomorrow? – No, it ___.|won't|willn't|doesn't|isn't|No, it won't.
+Will we have flying cars? – Yes, we ___.|will|do|are|won|Yes, we will.
+I don't think the park ___ open on Sunday.|will be|won't be|be|is being|I don't think + will (no double negative).
+Maybe there ___ a music festival next summer.|will be|will have|will is|be|There will be…
+She ___ probably win the race. She's very fast.|will|won't|is|does|Will probably…
+"I'm sure it ___ be fun."|will|is|does|going|I'm sure + will.
+In the future, people ___ live to 120.|will|won't to|are|will to|Prediction → will.
+There ___ be any cars in city centres in 2050.|won't|will|aren't|don't|Negative prediction → won't.
+We ___ probably go to the concert.|will|are|do|won't to|Will probably…
+Do you think it ___ snow tomorrow?|will|is|does|won't to|Do you think + will…?
+I'm sure our team ___ win the match.|will|is|wins will|won't to|I'm sure + will.
+I'm sure Real Madrid ___ the league.|will win|wins will|will to win|won|I'm sure + will.
+Will there be a fun fair? – Yes, there ___.|will|is|be|does|Yes, there will.
+My little brother ___ like the film. It's too scary.|won't|willn't|doesn't will|not will|Negative prediction → won't.
+Where ___ you live in 20 years?|will|do|are|did|Where will you live…?
+Robots ___ do a lot of jobs in the future.|will|are|won't to|do|Prediction → will.` },
+  { id:"cond", icon:"🌦️", name:"First conditional", sub:"If + present, will", kind:"lines",
+    lines:`If it rains, we ___ at home.|will stay|stay|stayed|would stay|If + present simple, will + base form.
+If you ___ hard, you'll pass.|study|will study|studied|studies|After if → present simple.
+We won't go to the park if it ___ cold.|is|will be|was|be|If + present (not will).
+If she misses the bus, she ___ late.|will be|is|was|be|Result: will + base form.
+What will you do if you ___ the lottery?|win|will win|won|winning|If + present simple.
+If they don't hurry, they ___ the film.|will miss|miss|missed|are missing|Future result → will.
+I ___ you if I see your dog.|will call|call|called|calls|Will + base form.
+If we ___ more trees, the city will be greener.|plant|will plant|planted|planting|If + present.
+You'll get wet if you ___ take an umbrella.|don't|won't|aren't|didn't|If + present negative.
+"Unless you hurry, you'll be late" means…|If you don't hurry, you'll be late.|If you hurry, you'll be late.|If you won't hurry, you're late.|You hurry if you're late.|Unless = if not.
+If I ___ time, I'll help you.|have|will have|had|has|If + present simple.
+If you eat too many sweets, you ___ ill.|will feel|feel|felt|feeling|Result → will.
+What ___ you do if it rains tomorrow?|will|do|did|are|What will you do if…?
+If the weather is nice, we ___ a picnic.|will have|have|had|having|Result → will.
+She ___ angry if you don't call her.|will be|is|was|be|Result → will be.
+If you ___ the bus, you'll be late.|miss|will miss|missed|misses|If + present.
+If we go to the concert, we ___ a great time.|will have|have|had|has|Result → will.
+I won't come if you ___ me.|don't invite|won't invite|didn't invite|not invite|If + present negative.
+If it ___ sunny, we'll go rowing on the lake.|is|will be|was|be|If + present.
+She'll be happy if she ___ the race.|wins|will win|won|win|She → wins.` },
+  { id:"help", icon:"🤝", name:"Asking for and offering help", sub:"Key phrases", kind:"lines",
+    lines:`Could you ___ me a hand with these boxes?|give|do|make|take|Give someone a hand = help them.
+Could you do me a ___?|favour|help|hand|manage|Do me a favour = help me, please.
+What can I do ___ help?|to|for|in|at|What can I do to help?
+Do you need a ___ with that?|hand|favour|manage|help me|Do you need a hand?
+I can't manage this ___ my own.|on|by|in|with|On my own = alone.
+Can you ___? – Yes, thanks, I'm fine.|manage|hand|favour|help|Can you manage? = can you do it alone?
+Which phrase OFFERS help?|Can I help you with anything else?|I need your help, please.|Could you help me, please?|Could you do me a favour?|Offering ≠ asking.
+Which phrase ASKS for help?|Could you help me, please?|What else can I do?|Do you need a hand?|Can I help you?|Asking for help.
+Can I help you ___ anything else?|with|for|to|on|Help someone with something.
+I need your ___, please.|help|hand|favour|manage|I need your help.
+What ___ can I do?|else|other|more|another|What else can I do?
+Could you give me a hand ___ these bags?|with|for|to|on|A hand with something.
+Thanks, that's really ___ of you.|kind|kindly|help|nicely|That's kind of you.
+No problem. I'm happy ___ help.|to|for|with|of|Happy to help.
+Could you help me ___ my homework?|with|for|in|at|Help someone with something.
+Of course! What do you ___ me to do?|want|need|like|help|What do you want me to do?` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`If it rains, we will stay at home.|If it will rain, we will stay at home.|If it rains, we stay will at home.|If it rain, we will stay at home.|If + present, will + base form.
+I think it will be sunny tomorrow.|I think it will sunny tomorrow.|I think it will to be sunny tomorrow.|I think it wills be sunny tomorrow.|Will + be + adjective.
+People won't use paper money in the future.|People willn't use paper money in the future.|People won't to use paper money in the future.|People don't will use paper money in the future.|Will not = won't.
+I don't think she will come.|I think she won't not come.|I don't think she won't come.|I don't think she will comes.|Don't think + will.
+Will you help me with my bags?|Do you will help me with my bags?|Will you to help me with my bags?|Will you helping me with my bags?|Will + subject + base form.
+If you don't hurry, you will miss the bus.|If you won't hurry, you will miss the bus.|If you don't hurry, you miss will the bus.|If you not hurry, you will miss the bus.|If + present negative.
+We went jogging in the park.|We went to jogging in the park.|We went jog in the park.|We did jogging go in the park.|Go + -ing for activities.
+Could you give me a hand?|Could you give me a help?|Could you make me a hand?|Could you give to me a hand?|Give someone a hand.` }
+  ]},
+
+{ n:4, title:"A helping hand", tag:"Be going to, will, personality", icon:"💛", c1:"#d9792b", c2:"#ffb35c",
+  missions:[
+  { id:"pers", icon:"🙂", name:"Personality adjectives", sub:"kind, lazy, polite…", kind:"vocab",
+    pairs:[["confident","seguro/a de sí mismo/a"],["generous","generoso/a"],["hard-working","trabajador/a"],["helpful","servicial"],["impatient","impaciente"],["kind","amable"],["lazy","vago/a"],["mean","tacaño/a"],["patient","paciente"],["polite","educado/a"],["rude","maleducado/a"],["shy","tímido/a"],["unhelpful","poco servicial"],["unkind","poco amable"]],
+    lines:`What's the opposite of "patient"?|impatient|unpatient|dispatient|rude|Prefix im- → impatient.
+What's the opposite of "polite"?|rude|patient|lazy|shy|Polite ↔ rude.
+What's the opposite of "hard-working"?|lazy|mean|shy|unkind|Hard-working ↔ lazy.
+What's the opposite of "generous"?|mean|rude|lazy|shy|Generous ↔ mean.
+What's the opposite of "confident"?|shy|lazy|mean|rude|Confident ↔ shy.
+What's the opposite of "helpful"?|unhelpful|helpless|dishelpful|imhelpful|Prefix un- → unhelpful.
+Leo never says "please" or "thank you". He's ___.|rude|patient|kind|generous|Rude = not polite.
+Ana always shares her sweets. She's ___.|generous|mean|lazy|shy|Generous = happy to give and share.
+Max doesn't like talking to new people. He's ___.|shy|confident|rude|mean|Shy = nervous with new people.
+My cousin stays in bed all day and never helps. He's ___.|lazy|hard-working|helpful|patient|Lazy = doesn't want to work.` },
+  { id:"phr", icon:"🧩", name:"Phrasal verbs", sub:"look after, turn off…", kind:"vocab",
+    pairs:[["find out","averiguar, descubrir"],["go away","irse, marcharse"],["look after","cuidar"],["look at","mirar"],["pick up","recoger"],["take part in","participar en"],["talk over","hablar de, comentar"],["turn off","apagar"],["turn on","encender"],["work out","resolver, calcular"]],
+    lines:`Please ___ the lights when you leave.|turn off|turn on|pick up|look at|Turn off ↔ turn on.
+Can you ___ my cat while I'm on holiday?|look after|look at|find out|go away|Look after = take care of.
+I want to ___ in the charity fun run.|take part|pick up|look after|work out|Take part in = participate.
+___ that litter and put it in the bin!|Pick up|Turn on|Go away|Look at|Pick up = take from the floor.
+I can't ___ the answer to this maths problem.|work out|turn off|go away|pick up|Work out = solve.
+Let's ___ the problem before we decide.|talk over|turn on|go away|pick up|Talk over = discuss.
+___ this photo! It's amazing.|Look at|Look after|Find out|Pick up|Look at = see with your eyes.
+Can you ___ what time the film starts?|find out|work out|look at|turn on|Find out = discover information.
+It's cold. Can you ___ the heating?|turn on|turn off|go away|look after|Turn on = start a machine.
+___! I'm trying to study!|Go away|Pick up|Turn on|Look after|Go away = leave.` },
+  { id:"deeds", icon:"🎁", name:"Good deeds", sub:"Helping others", kind:"lines",
+    lines:`Donate old ___ to charity.|clothes|seats|bins|streets|Donate clothes / money to charity.
+Help an older adult ___ the street.|across|over|through|along|Help someone across the street.
+Offer your ___ to an older person on the bus.|seat|chair|place|bench|Offer your seat.
+Put some litter in the ___.|bin|street|shelter|charity|A bin is for rubbish.
+Volunteer at an animal ___.|shelter|bin|charity|seat|An animal shelter looks after animals with no home.
+Write a thank-you ___ to your teacher.|message|seat|bin|charity|A thank-you message.
+___ money to charity.|Donate|Volunteer|Offer|Put|Donate = give.
+I ___ at the food bank every Saturday.|volunteer|donate|offer|put|Volunteer = work for free to help.
+I ___ my seat to an old man on the bus.|offered|donated|volunteered|put|Offer → offered.
+We gave our old toys ___ charity.|to|for|at|in|Give / donate to charity.
+Please put your rubbish in the ___, not on the floor.|bin|shelter|charity|seat|Bin.
+She helped a blind man ___ the road.|across|over|on|in|Help someone across the road.
+My class is going to ___ money for a hospital.|raise|rise|put|offer|Raise money = collect money.
+He wrote a ___ message to the nurses.|thank-you|thanks you|thanking|thankful|A thank-you message.
+We ___ a cake sale to raise money.|organized|donated|offered|volunteered|Organize an event.
+I always ___ my little sister with her homework.|help|offer|donate|volunteer|Help someone with something.
+Being kind to others is a good ___.|deed|seat|bin|shelter|A good deed = a kind action.
+They ___ food to the food bank every month.|donate|volunteer|offer|put|Donate food.
+The animal shelter needs ___ at the weekends.|volunteers|donations to|bins|seats|Volunteers = people who help for free.
+Smile and say ___ to the bus driver.|thank you|thanks you|thank to you|thanking|Say thank you.` },
+  { id:"going", icon:"🎯", name:"Be going to", sub:"Plans and intentions", kind:"lines",
+    lines:`I ___ visit my grandparents this weekend.|am going to|is going to|going to|are going|I + am going to + base form.
+She ___ volunteer at the animal shelter.|is going to|are going to|going to|is going|She + is going to.
+We ___ going to watch TV tonight. We're going out.|aren't|isn't|don't|won't|Negative: aren't going to.
+___ you going to take part in the fun run?|Are|Do|Will|Is|Are you going to…?
+Is he going to help us? – Yes, he ___.|is|does|will|going|Yes, he is.
+What ___ they going to do in the summer?|are|is|do|will|What are they going to…?
+Look at those black clouds! It ___ rain.|is going to|will|goes to|is raining to|Evidence now → going to.
+I'm not going ___ buy a new phone.|to|for|at|in|Going to + base form.
+My parents ___ going to paint the kitchen.|are|is|am|be|They → are.
+Are you going to donate those clothes? – No, I'm ___.|not|don't|aren't|won't|No, I'm not.
+We ___ going to build a treehouse.|are|is|am|be|We → are going to.
+I'm going ___ my homework after dinner.|to do|do|doing|to doing|Going to + base form.
+It's my birthday tomorrow. I ___ have a party.|am going to|will going to|going|go to|Plan → be going to.
+I ___ going to watch the match. I don't like football.|'m not|don't|isn't|won't|Negative: I'm not going to.
+What are you going to ___ this weekend?|do|doing|to do|did|Going to + base form.
+Look at that car! It ___ crash!|is going to|will going to|goes to|is going|Evidence → going to.
+Is your mum going to drive? – No, she ___.|isn't|doesn't|won't|aren't|No, she isn't.
+Where ___ you going to stay?|are|is|do|will|Where are you going to…?
+The kids ___ going to make a poster.|are|is|am|be|The kids (they) → are.
+He's going to ___ his room tomorrow.|tidy|tidying|tidies|to tidy|Going to + base form.` },
+  { id:"gw", icon:"⚖️", name:"Going to vs will", sub:"Predictions", kind:"lines",
+    lines:`Careful! You ___ fall off that wall!|are going to|will|going|are|You can see it → going to.
+I think people ___ live on Mars one day.|will|are going|going to|are|Opinion / belief → will.
+Look! That man ___ drop his phone.|is going to|will|goes|is going|Evidence → going to.
+I'm sure you ___ love the film.|will|are going|going|are|I'm sure + will.
+The sky is clear. It ___ be a sunny day.|is going to|will be going|goes to|is|Evidence → going to.
+Maybe she ___ become a famous singer.|will|is going|going to|is|Maybe + will.
+I promise I ___ help you tomorrow.|will|am going|going|am|Promises → will.
+She's got the ball, there's no goalkeeper… she ___ score!|is going to|will be|scores|is|Evidence now → going to.
+A: I'm thirsty. B: I ___ get you some water.|will|am going to|going|am|Decision at the moment → will.
+We've bought the tickets. We ___ see the concert on Friday.|are going to|will|go to|going|Plan already made → going to.
+Wait, I ___ help you with that box.|will|am going to|going|am|Spontaneous offer → will.
+They've packed their bags. They ___ travel to Rome.|are going to|will|go to|going|Plan → going to.
+I'm sure you ___ pass the test.|will|are going|going|are|I'm sure + will.
+He's running too fast. He ___ fall!|is going to|will be|falls|is falling to|Evidence → going to.
+Maybe it ___ snow tomorrow.|will|is going|going to|is|Maybe + will.
+Oh no! I ___ be sick!|'m going to|will going to|going|am to|I can feel it now → going to.
+I think humans ___ travel to other planets.|will|are going|going|are|I think + will.
+We've decided. We ___ volunteer at the library.|are going to|will be|going|go to|Decision already made → going to.
+Don't worry, I ___ tell anyone.|won't|am not going|don't|willn't|Promise → won't.
+The phone is ringing. – I ___ answer it!|'ll|'m going to|going to|am|Decision now → will ('ll).
+Look at the score! We ___ win the match.|are going to|will to|go to|going|Evidence → going to.
+In 2100, the world ___ be very different.|will|is going|going|is|Opinion about the future → will.` },
+  { id:"adv", icon:"💡", name:"Giving advice", sub:"Key phrases", kind:"lines",
+    lines:`What do you think I ___ do?|should|could to|must to|would to|What do you think I should do?
+Have you got any ___?|advice|advices|advise|an advice|Advice is uncountable.
+What do you suggest ___?|doing|do|to doing|did|Suggest + -ing.
+I think you ___ talk to your teacher.|should|should to|shoulds|ought|Should + base form.
+Why ___ you ask your parents?|don't|not|doesn't|aren't|Why don't you…?
+You ___ try volunteering at the library.|could|could to|can to|coulds|You could + base form.
+I'll try that, ___.|thanks|please|sorry|welcome|Accepting advice.
+Which reply shows you're NOT sure?|I'm not sure that's a good idea.|That's great advice, thanks.|I'll try that, thanks.|Good idea!|Reacting with doubt.
+You ___ talk to your best friend.|could|can to|could to|coulds|You could + base form.
+That's great ___, thanks.|advice|advise|advices|an advice|That's great advice.
+What do you suggest I ___?|do|doing|to do|did|What do you suggest I do?
+I don't think you ___ worry.|should|should to|shoulds|must to|I don't think you should…
+Have you got any advice ___ me?|for|to|at|of|Advice for someone.
+I'm not sure that's a good ___.|idea|advice|think|suggest|I'm not sure that's a good idea.
+Why don't you ___ to the teacher?|talk|talking|to talk|talked|Why don't you + base form?
+You could ___ a club.|join|joining|to join|joined|You could + base form.
+I think you should ___ more.|rest|resting|to rest|rested|Should + base form.
+I'll try ___, thanks.|that|it to|this one|them|I'll try that, thanks.
+What would you ___ ?|suggest|suggesting|to suggest|suggested|What would you suggest?
+Thanks, that's really helpful ___.|advice|advices|advise|an advice|Helpful advice.` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`I'm going to visit my aunt on Saturday.|I'm going visit my aunt on Saturday.|I going to visit my aunt on Saturday.|I'm go to visit my aunt on Saturday.|Be + going to + base form.
+Are they going to help us?|Do they going to help us?|Are they go to help us?|They are going to help us?|Are + subject + going to…?
+She isn't going to buy that dress.|She doesn't going to buy that dress.|She isn't going buy that dress.|She not going to buy that dress.|Negative: isn't going to.
+Can you look after my dog?|Can you look at my dog after?|Can you look for after my dog?|Can you after look my dog?|Look after = take care of.
+Please turn off the TV.|Please turn the off TV.|Please off turn the TV.|Please turn of the TV.|Turn off (+ object).
+He is very kind and helpful.|He is very kind and helpfull.|He is very kindly and helpful.|He is very kind and unhelpfull.|helpful = one "l".
+Can you give me some advice?|Can you give me an advice?|Can you give me some advices?|Can you advice me some?|Advice is uncountable.
+Look at those clouds! It's going to rain.|Look at those clouds! It will to rain.|Look at those clouds! It's going rain.|Look at those clouds! It goes to rain.|Evidence → going to.` }
+  ]},
+
+{ n:5, title:"Let's play", tag:"Can / could, adverbs, games", icon:"🎲", c1:"#6a3fd0", c2:"#a07bff",
+  missions:[
+  { id:"sens", icon:"👃", name:"Senses", sub:"sight, smell, taste…", kind:"vocab",
+    pairs:[["ears","orejas, oídos","E"],["hearing","oído (sentido)","E"],["mouth","boca","M"],["nose","nariz","N"],["pattern","dibujo, patrón"],["sight","vista","S"],["smell","olfato, oler","N"],["smooth","liso/a","T"],["soft","blando/a, suave","T"],["stare","mirar fijamente","S"],["sweet","dulce","M"],["taste","gusto, sabor","M"],["tongue","lengua","M"],["touch","tacto, tocar"],["voice","voz"]],
+    lines:`We use our eyes for ___.|sight|smell|taste|hearing|Sight = the sense of seeing.
+We use our nose for ___.|smell|sight|touch|taste|Smell = the sense of the nose.
+Our ___ helps us taste food.|tongue|ear|nose|voice|The tongue is in your mouth.
+Chocolate and honey are ___.|sweet|smooth|soft|stare|Sweet = with a sugar taste.
+A baby's skin is very ___.|soft|sweet|loud|stare|Soft ↔ hard.
+Don't ___ at people. It's rude!|stare|touch|smell|taste|Stare = look at someone for a long time.
+The singer has a beautiful ___.|voice|tongue|sight|pattern|Voice = the sound you make when you speak or sing.
+The glass table is flat and ___.|smooth|sweet|soft|loud|Smooth ↔ rough.
+My T-shirt has a striped ___.|pattern|voice|touch|sight|Pattern = a design of lines, shapes or colours.` },
+  { id:"gv", icon:"🕹️", name:"Gaming verbs", sub:"beat, collect, solve…", kind:"vocab",
+    pairs:[["avoid","evitar"],["balance","mantener el equilibrio"],["beat","vencer, batir"],["collect","recoger, coleccionar"],["compete","competir"],["continue","continuar"],["control","controlar"],["dislike","no gustar"],["hurt","hacer daño"],["recognize","reconocer"],["solve","resolver"],["worry","preocuparse"]],
+    lines:`___ all the coins to get extra points.|Collect|Avoid|Hurt|Worry|Collect = pick up and keep.
+___ the monsters or you'll lose a life!|Avoid|Collect|Solve|Continue|Avoid = stay away from.
+I finally ___ my brother at chess!|beat|won|hurt|solved|Beat a person; win a game.
+Can you ___ this puzzle in two minutes?|solve|beat|avoid|collect|Solve = find the answer.
+Use the joystick to ___ your car.|control|recognize|worry|dislike|Control = make it go where you want.
+Try to ___ on one leg for ten seconds.|balance|compete|collect|solve|Balance = stay steady without falling.
+Don't ___ about losing. It's just a game!|worry|hurt|beat|collect|Worry about something.
+Twenty teams ___ in the tournament.|compete|avoid|balance|hurt|Compete = try to win against others.
+Did you ___ your old friend after so many years?|recognize|beat|solve|balance|Recognize = know who someone is.
+Careful! Don't ___ yourself.|hurt|beat|worry|avoid|Hurt yourself = injure yourself.` },
+  { id:"games", icon:"🃏", name:"Games", sub:"board game, luck, strategy…", kind:"vocab",
+    pairs:[["board game","juego de mesa"],["card game","juego de cartas"],["experience","experiencia"],["imagination","imaginación"],["knowledge","conocimiento"],["luck","suerte"],["memory","memoria"],["patience","paciencia"],["quiz game","juego de preguntas"],["role-playing game","juego de rol"],["speed","velocidad"],["strategy","estrategia"],["thought","pensamiento"],["vocabulary","vocabulario"],["word game","juego de palabras"]],
+    lines:`You need a lot of ___ for chess. You plan every move.|strategy|luck|speed|voice|Strategy = a plan to win.
+Dice games are mostly about ___.|luck|knowledge|memory|patience|Luck = chance.
+In a ___ you answer questions about general knowledge.|quiz game|card game|board game|role-playing game|Quiz = questions.
+In a ___ you pretend to be a character.|role-playing game|word game|quiz game|card game|Role = character.
+Puzzles with 2,000 pieces need a lot of ___.|patience|luck|speed|voice|Patience = waiting calmly.
+Scrabble is a ___.|word game|card game|role-playing game|quiz game|You make words in Scrabble.` },
+  { id:"can", icon:"💪", name:"Can / could", sub:"Present and past ability", kind:"lines",
+    lines:`I ___ swim when I was four.|could|can|can't|could to|Past ability → could.
+My little sister ___ read yet. She's only three.|can't|couldn't|can|could|Present negative → can't.
+___ you play the guitar? – Yes, I can.|Can|Could|Do|Are|Present → Can you…?
+I ___ open the door. It was locked.|couldn't|can't|can|could|Past negative → couldn't.
+Could you ride a bike when you were five? – No, I ___.|couldn't|can't|didn't|wasn't|No, I couldn't.
+She can ___ three languages.|speak|speaks|to speak|speaking|Can + base form.
+Cats ___ see very well in the dark.|can|could|cans|can to|General present ability → can.
+___ you hear the music last night?|Could|Can|Did could|Were|Past → Could you…?
+People ___ send emails in 1950.|couldn't|can't|could|can|Past → couldn't.
+Can your dog do tricks? – Yes, it ___.|can|could|does|is|Yes, it can.
+Could your grandma use a computer when she was young? – No, she ___.|couldn't|can't|didn't|wasn't|No, she couldn't.
+Penguins ___ fly, but they can swim.|can't|couldn't|don't can|not can|Present negative ability.
+When I was little, I ___ speak English, but now I can.|couldn't|can't|could|can|Past vs present.
+___ you speak Chinese? – No, I can't.|Can|Could|Do|Are|Present → Can you…?
+My grandad ___ run very fast when he was young.|could|can|cans|could to|Past ability → could.
+I'm sorry, I ___ come to your party yesterday.|couldn't|can't|can|could|Past → couldn't.
+Babies ___ walk when they are born.|can't|couldn't|don't can|not can|General fact → can't.
+Can she play chess? – Yes, she ___.|can|could|does|is|Yes, she can.
+We ___ see the stars last night. It was cloudy.|couldn't|can't|didn't can|could|Past negative → couldn't.
+How many languages ___ you speak?|can|could|do can|are|How many… can you…?` },
+  { id:"advb", icon:"🏃", name:"Comparative & superlative adverbs", sub:"faster, more carefully…", kind:"adverbs",
+    table:[["quickly","more quickly","most quickly"],["slowly","more slowly","most slowly"],["carefully","more carefully","most carefully"],["easily","more easily","most easily"],["loudly","more loudly","most loudly"],["quietly","more quietly","most quietly"],["well","better","best"],["badly","worse","worst"],["fast","faster","fastest"],["hard","harder","hardest"],["early","earlier","earliest"],["late","later","latest"]],
+    lines:`Lucy runs ___ than her brother.|faster|more fast|fastlier|more faster|Fast → faster.
+Of all the players, Tom plays ___.|the best|the better|the most well|the goodest|Well → better → the best.
+Can you speak ___? I can't hear you.|more loudly|loudlier|more loud|louder loudly|-ly adverbs → more + adverb.
+I did ___ in the test than last time. I got 3/10.|worse|badder|more badly|worst|Badly → worse.
+She solved the puzzle ___ of all the students.|the most quickly|the quickliest|more quickly|the more quickly|Superlative: the most + -ly adverb.
+I arrived ___ than you this morning.|earlier|more early|earlyer|more earlier|Early → earlier.
+She's a careful player. She plays ___.|carefully|careful|carefuly|more careful|Verb + adverb.
+He works ___ than anyone in the class.|harder|more hard|hardlier|more harder|Hard → harder.
+My sister sings ___ than me.|better|more well|gooder|best|Well → better.
+Who can shout ___ in the class?|the most loudly|the loudliest|more loudly|most loud|Superlative of loudly.
+I get up ___ than my parents.|later|more late|latter|lately|Late → later.
+He drives ___ of all my friends.|the most carefully|the carefullest|more carefully|most careful|the most + -ly.` },
+  { id:"gph", icon:"🎮", name:"Game phrases", sub:"Key phrases", kind:"lines",
+    lines:`Is everyone ___?|ready|go|turn|next|Is everyone ready?
+It's my ___. Pass me the dice.|turn|game|play|time|It's my turn / go.
+___ the dice!|Roll|Throw up|Deal|Move|Roll the dice.
+___ the cards.|Deal|Roll|Set|Start|Deal the cards = give cards to the players.
+___ your counter three spaces.|Move|Roll|Deal|Set|Move your counter.
+Time's ___!|up|out|over|finish|Time's up! = no more time.
+Sorry, that's ___ the rules.|against|out of|over|without|Against the rules = not allowed.
+Hard luck! Better luck on your next ___.|go|turn up|time up|game up|Better luck on your next go.
+___ we play again?|Shall|Do|Are|Will to|Shall we…? = suggestion.
+That's not ___! You looked at my cards!|fair|right|ready|lucky|That's not fair!
+Let's check the ___.|rules|rule game|ruling|ruler|Let's check the rules.
+You're ___! Get ready.|next|turn|go|time|You're next.
+Start the ___!|timer|time|clock up|watch up|Start the timer.
+Well done, you ___!|win|won|beat|wins|Well done, you win!
+What do we have ___ do?|to|for|-|at|What do we have to do?
+Set ___ the board.|up|on|in|down|Set up the board.` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`I could swim when I was five.|I can swim when I was five.|I could swam when I was five.|I could to swim when I was five.|Past ability → could + base form.
+She can speak French very well.|She cans speak French very well.|She can speaks French very well.|She can to speak French very well.|Can + base form, no -s.
+He runs faster than me.|He runs more fast than me.|He runs fastly than me.|He runs more faster than me.|Fast → faster.
+Please speak more slowly.|Please speak slowlier.|Please speak more slow.|Please speak more slowlier.|-ly adverb → more + adverb.
+Maria plays the best in the team.|Maria plays the goodest in the team.|Maria plays the most well in the team.|Maria plays the better in the team.|Well → better → best.
+I couldn't find my keys yesterday.|I can't find my keys yesterday.|I couldn't found my keys yesterday.|I didn't could find my keys yesterday.|Past → couldn't + base form.
+I beat my friend at chess.|I won my friend at chess.|I beated my friend at chess.|I beat to my friend at chess.|Beat a person; win a game.
+It's your turn. Roll the dice!|It's your turn. Throw up the dice!|It's your go. Roll the dices!|It's you turn. Roll the dice!|Roll the dice.` }
+  ]},
+
+{ n:6, title:"Move it!", tag:"Present perfect, health, the body", icon:"🏋️", c1:"#d23b3b", c2:"#ff7a6b",
+  missions:[
+  { id:"body", icon:"🫀", name:"Exercise and the body", sub:"heart, lungs, muscles…", kind:"vocab",
+    pairs:[["bones","huesos"],["brain","cerebro"],["burn calories","quemar calorías"],["experts","expertos"],["get fit","ponerse en forma"],["heart","corazón"],["injuries","lesiones"],["lose weight","perder peso"],["lungs","pulmones"],["muscles","músculos"],["pain","dolor"],["rest","descansar"],["stretch","estirar"],["train","entrenar"],["variety","variedad"],["warm up","calentar"]],
+    lines:`Always ___ before you do exercise.|warm up|rest|lose weight|stretch out|Warm up = prepare your body.
+Your ___ pumps blood around your body.|heart|lungs|brain|bones|The heart pumps blood.
+We breathe with our ___.|lungs|muscles|bones|heart|Lungs = for breathing.
+Your ___ controls everything you do.|brain|heart|lungs|muscles|The brain is in your head.
+Milk is good for your teeth and ___.|bones|lungs|brain|pain|Calcium makes bones strong.
+After a long run, ___ your legs.|stretch|train|warm|burn|Stretch = make your muscles long.
+Running and swimming help you ___ calories.|burn|lose|warm|train|Burn calories.
+Footballers ___ every day.|train|rest|stretch out|burn|Train = practise a sport.
+Warming up helps prevent ___.|injuries|muscles|experts|variety|Injury = damage to your body.
+Do a ___ of sports: swimming, tennis and cycling.|variety|pain|rest|training|Variety = many different things.` },
+  { id:"hyg", icon:"🪥", name:"Personal hygiene", sub:"brush, cut, use…", kind:"lines",
+    lines:`___ your teeth twice a day.|Brush|Cut|Use|Change|Brush your teeth.
+___ your fingernails once a week.|Cut|Brush|Wash up|Change|Cut your fingernails.
+___ your socks every day.|Change|Cut|Brush|Use|Change your socks.
+Use ___ after a shower to smell good.|deodorant|toothbrush|hairdresser|toenails|Deodorant stops bad smells.
+Go to the ___ for a check-up every six months.|dentist|hairdresser|deodorant|shampoo|The dentist checks your teeth.
+I went to the ___ to cut my hair.|hairdresser|dentist|shampoo|soap|The hairdresser cuts hair.
+Wash your hands with ___ and water.|soap|shampoo|deodorant|toothbrush|Soap = for washing your body.
+Wash your hair with ___.|shampoo|soap|deodorant|toothbrush|Shampoo = for washing hair.
+Change your ___ every three months.|toothbrush|toenails|hairdresser|deodorant|Toothbrush.
+Change your socks to prevent smelly ___.|feet|spots|hair|teeth|Prevent smelly feet.
+Wash your face to prevent ___.|spots|socks|nails|feet|Spots = small red marks on your skin.
+___ your hair before school.|Brush|Cut off|Change|Use|Brush your hair.
+Don't forget to use ___ on your hair.|shampoo|soap|deodorant|toothbrush|Shampoo.
+I go to the ___ twice a year to check my teeth.|dentist|hairdresser|shampoo|soap|Dentist.
+___ your toenails when they're too long.|Cut|Brush|Wash|Change|Cut your toenails.
+He uses ___ so his feet don't smell.|antiperspirant|shampoo|toothbrush|hairdresser|Antiperspirant.
+Washing your hands helps to prevent ___.|illness|spots feet|socks|hair|Prevent illness.
+How often do you ___ your hair?|wash|brush teeth|change|use|Wash your hair.
+Brushing your teeth prevents bad ___.|breath|socks|spots|hair|Bad breath.
+Change your ___ after doing sport.|clothes|toothbrush|dentist|soap|Change your clothes.` },
+  { id:"morn", icon:"⏰", name:"Morning routines", sub:"alarm, asleep, energy…", kind:"vocab",
+    pairs:[["active","activo/a"],["alarm","alarma, despertador"],["asleep","dormido/a"],["energy","energía"],["fit","en forma"],["get up","levantarse"],["lifestyle","estilo de vida"],["personal hygiene","higiene personal"]],
+    lines:`My ___ goes off at 7 a.m.|alarm|energy|lifestyle|fit|An alarm wakes you up.
+I'm still half ___ when I get to school.|asleep|active|fit|energy|Asleep ↔ awake.
+A good breakfast gives you ___.|energy|alarm|asleep|lifestyle|Energy = power to be active.
+She does sport every day. She's very ___.|fit|asleep|alarm|energy|Fit = healthy and strong.
+I ___ at 7.15 every morning.|get up|wake|get on|stand|Get up = get out of bed.
+A healthy ___ includes good food and exercise.|lifestyle|alarm|asleep|energy|Lifestyle = the way you live.` },
+  { id:"pp", icon:"✅", name:"Present perfect", sub:"have / has + past participle", kind:"forms",
+    head:"Past participle of", table:[["be","been"],["do","done"],["eat","eaten"],["go","gone"],["see","seen"],["write","written"],["break","broken"],["take","taken"],["swim","swum"],["run","run"],["win","won"],["buy","bought"],["lose","lost"],["make","made"],["have","had"],["ride","ridden"],["give","given"],["forget","forgotten"],["drink","drunk"],["speak","spoken"],["hurt","hurt"],["fly","flown"],["play","played"],["visit","visited"],["try","tried"],["stop","stopped"],["train","trained"]],
+    lines:`I ___ my homework. Can I go out now?|have finished|has finished|have finish|finished have|I + have + past participle.
+She ___ her leg. She can't play today.|has broken|have broken|has broke|is broken|She + has + past participle.
+We ___ that film. It was great.|have seen|have saw|has seen|seen|See → seen.
+He ___ his keys. He can't find them.|has lost|have lost|has losed|is lost|Lose → lost.
+They ___ finished the race yet.|haven't|hasn't|didn't|aren't|Negative: haven't + past participle.
+My dad ___ been to the gym this week.|hasn't|haven't|didn't|isn't|He → hasn't.
+___ you done your exercises today?|Have|Has|Did|Are|Have you…?
+Has she brushed her teeth? – Yes, she ___.|has|have|did|is|Yes, she has.
+Have they trained today? – No, they ___.|haven't|hasn't|didn't|aren't|No, they haven't.
+I ___ three kilometres this morning! I'm tired.|have run|have ran|has run|ran have|Run → run.
+She ___ never been to Paris.|has|have|is|did|She has never…
+I ___ my phone. Have you seen it?|have lost|has lost|lost have|have lose|Lose → lost.
+We ___ a new car. Look!|have bought|has bought|have buyed|bought have|Buy → bought.
+Has your brother ___ breakfast?|eaten|ate|eat|eated|Eat → eaten.
+They ___ written to us yet.|haven't|hasn't|didn't|aren't|Haven't + past participle.
+I ___ visited my grandparents this month.|have|has|am|did|I have visited…` },
+  { id:"ever", icon:"🌍", name:"Ever / never", sub:"Life experiences", kind:"lines",
+    lines:`Have you ___ been to London?|ever|never|yet|already|Ever in questions = at any time in your life.
+I've ___ eaten sushi. I'd like to try it.|never|ever|yet|already|Never = not at any time.
+Has she ever ___ a horse?|ridden|rode|ride|rided|Ride → ridden.
+I've never ___ in the sea.|swum|swam|swim|swimmed|Swim → swum.
+Have you ever ___ a famous person?|met|meeted|meet|mat|Meet → met.
+Have you ever broken a bone? – No, ___.|never|ever|I haven't ever|I didn't|Short answer: No, never.
+She ___ never run a marathon.|has|have|is|did|She has never…
+My grandparents have never ___ a computer game.|played|play|plaied|playing|Play → played (regular).
+Has your brother ever ___ a competition?|won|win|wins|winned|Win → won.
+We have never ___ to a music festival.|been|went|be|was|Been to = visited.
+Have you ever ___ in a plane?|flown|flew|fly|flied|Fly → flown.
+I've never ___ a horror film.|seen|saw|see|seed|See → seen.
+Has he ever ___ a song?|written|wrote|write|writed|Write → written.
+They've ___ been to a concert. This is their first one!|never|ever|yet|already|Never = not at any time.
+Have you ever ___ a famous singer?|seen|saw|see|seed|See → seen.
+I've ___ been to New York, but I'd like to go.|never|ever|yet|always|Never = not at any time.
+Has your dad ever ___ a marathon?|run|ran|runned|running|Run → run.
+Have they ever ___ snails?|eaten|ate|eat|eated|Eat → eaten.
+She has ___ won a prize. This is her first!|never|ever|yet|already|Never.
+Have you ever ___ your arm?|broken|broke|break|breaked|Break → broken.` },
+  { id:"hp", icon:"🤒", name:"Health problems", sub:"Key phrases", kind:"lines",
+    lines:`What's the ___? – I don't feel well.|matter|problem of|wrong|pain|What's the matter? = What's wrong?
+Where does it ___?|hurt|pain|ache|sore|Where does it hurt?
+I've got a ___ throat.|sore|hurt|ache|pain|A sore throat.
+I've got a ___. My head hurts.|headache|head ache pain|sore head|headpain|Headache = pain in your head.
+I've got stomach ___.|ache|hurt|sore|pain in|Stomach ache.
+Have you got a ___? You feel hot.|temperature|cold heat|hot|sickness|A temperature = your body is too hot.
+I feel ___. I think I'm going to be sick.|sick|cold|hurt|ache|Feel sick.
+My back ___.|hurts|hurt|is hurt|aches me|My back hurts (3rd person -s).
+I've got a ___. I'm sneezing a lot.|cold|cough|sore|tooth|A cold.
+"Oh no! I'm ___ to hear that."|sorry|sad of|bad|sorry for|Expressing sympathy.
+How do you ___?|feel|hurt|ache|matter|How do you feel?
+I feel ___. I'm going to stay in bed.|awful|awfully|sickness|ache|I feel awful.
+Are you all ___?|right|well right|okay right|fine right|Are you all right?
+I've got a ___. I can't stop coughing.|cough|cold|sore|ache|A cough.
+I've got ___. I ate too many sweets.|stomach ache|a stomach hurt|sore stomach|stomach pain ache|Stomach ache.
+I hurt my ___ playing basketball.|ankle|headache|cough|temperature|I hurt my ankle.` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`I have never eaten octopus.|I have never ate octopus.|I never have eaten octopus.|I has never eaten octopus.|Have + never + past participle.
+Have you ever been to Italy?|Did you ever been to Italy?|Have you ever went to Italy?|Has you ever been to Italy?|Have + you + ever + past participle.
+She has broken her arm.|She have broken her arm.|She has broke her arm.|She is broken her arm.|She + has + broken.
+We haven't finished our homework.|We hasn't finished our homework.|We haven't finish our homework.|We don't have finished our homework.|Haven't + past participle.
+I've got a headache.|I've got a head pain ache.|I have a headache got.|I've got headache pain.|I've got a headache.
+He has won three medals.|He has winned three medals.|He have won three medals.|He has win three medals.|Win → won.
+Brush your teeth twice a day.|Wash your teeth twice a day with brush.|Brush you teeth twice a day.|Brushing your teeth two times in a day.|Brush your teeth.
+My leg hurts.|My leg hurt.|My leg is hurting me pain.|My leg does hurts.|My leg (it) hurts.` }
+  ]},
+
+{ n:7, title:"Skills for life", tag:"Should, must, have to", icon:"🧠", c1:"#0e7f97", c2:"#38c2db",
+  missions:[
+  { id:"vn", icon:"🔁", name:"Verbs and nouns", sub:"decide → decision", kind:"vnoun",
+    table:[["achieve","achievement","lograr","logro"],["behave","behaviour","comportarse","comportamiento"],["decide","decision","decidir","decisión"],["know","knowledge","saber, conocer","conocimiento"],["learn","learning","aprender","aprendizaje"],["move","movement","moverse","movimiento"],["respond","response","responder","respuesta"],["solve","solution","resolver","solución"],["speak","speech","hablar","discurso"],["train","training","entrenar","entrenamiento"]],
+    lines:`Winning the prize was a great ___.|achievement|achieve|achieving|achieved|Noun: achievement.
+His ___ in class was terrible. He shouted all the time.|behaviour|behave|behaving|behaved|Noun: behaviour.
+It was a difficult ___ to make.|decision|decide|deciding|decided|Make a decision.
+The head teacher gave a ___ on the last day.|speech|speak|speaking|spoke|Give a speech.
+We need to find a ___ to this problem.|solution|solve|solving|solved|Find a solution.
+I didn't get a ___ to my email.|response|respond|responding|responded|Noun: response.` },
+  { id:"verbs", icon:"📌", name:"Verbs", sub:"provide, suggest, support…", kind:"vocab",
+    pairs:[["communicate","comunicar(se)"],["consider","considerar"],["discover","descubrir"],["educate","educar"],["expect","esperar (prever)"],["experience","experimentar, vivir"],["offer","ofrecer"],["provide","proporcionar"],["suggest","sugerir"],["support","apoyar"]],
+    lines:`My friends always ___ me when I have problems.|support|suggest|expect|consider|Support = help and encourage.
+The school ___ free laptops for all students.|provides|suggests|considers|expects|Provide = give something that people need.
+I ___ that we go to the library to study.|suggest|support|provide|educate|Suggest = give an idea.
+We ___ with our cousins in Canada by video call.|communicate|consider|educate|provide|Communicate = talk or send messages.
+I ___ to get a good mark. I studied a lot!|expect|offer|support|discover|Expect = think something will happen.
+Can I ___ you a drink?|offer|provide|suggest|expect|Offer = ask if someone wants something.` },
+  { id:"onl", icon:"💻", name:"Online learning", sub:"research, resources…", kind:"vocab",
+    pairs:[["answers","respuestas"],["distract","distraer"],["engine","motor (search engine = buscador)"],["fact","dato, hecho"],["find","encontrar"],["focused","concentrado/a"],["learn","aprender"],["resources","recursos"],["research","investigar, investigación"],["subject","asignatura, tema"]],
+    lines:`I used a search ___ to find information.|engine|fact|subject|resource|Search engine, e.g. Google.
+Notifications ___ me when I study.|distract|focus|research|provide|Distract = take your attention away.
+Turn off your phone to stay ___.|focused|distracted|engine|subject|Focused = concentrating.
+My favourite ___ is science.|subject|engine|fact|research|School subject.
+The website has lots of free ___: videos, games and worksheets.|resources|engines|facts|subjects|Resources = useful materials.
+Is that a ___ or just an opinion?|fact|engine|subject|resource|A fact is true information.` },
+  { id:"should", icon:"🚦", name:"Should / must", sub:"Advice and obligation", kind:"lines",
+    lines:`You ___ eat more fruit. It's good for you.|should|must to|should to|mustn't|Advice → should.
+You ___ use your phone in the exam. It's forbidden.|mustn't|shouldn't to|don't must|must|Prohibition → mustn't.
+You ___ wear a helmet when you cycle. It's the law.|must|mustn't|should to|musts|Strong obligation → must.
+You ___ go to bed so late. You look tired.|shouldn't|mustn't to|don't should|should|Negative advice → shouldn't.
+___ I tell the teacher?|Should|Must to|Do should|Shall to|Question: Should I…?
+She ___ study harder if she wants to pass.|should|shoulds|should to|is should|Should has no -s.
+Students ___ run in the corridors.|mustn't|don't must|mustn't to|not must|Rule → mustn't.
+We ___ be quiet in the library.|must|must to|musts|are must|Must + base form.
+What do you think I ___ do?|should|must to|should to|shoulds|What should I do?
+You ___ drink enough water when it's hot.|should|shouldn't|mustn't|must to|Advice → should.
+You ___ forget your passport at the airport!|mustn't|don't must|mustn't to|not should|Very important → mustn't.
+Do you think I ___ buy this jacket?|should|must to|shoulds|have|Asking for advice → should.
+You ___ be rude to your teachers.|shouldn't|shouldn't to|don't should|not should|Negative advice → shouldn't.
+Students ___ wear trainers in the gym. It's a rule.|must|should to|musts|mustn't to|Rule → must.
+I think you ___ go to the doctor.|should|must to|shoulds|have|Advice → should.
+___ we bring our own lunch?|Should|Must to|Do should|Have|Question: Should we…?
+You ___ touch that! It's very hot.|mustn't|shouldn't to|don't must|not must|Danger → mustn't.
+Visitors ___ show their tickets at the door.|must|must to|musts|mustn't to|Rule → must.
+You ___ eat so many sweets. They're bad for your teeth.|shouldn't|mustn't to|don't should|should|Advice → shouldn't.
+I think he ___ say sorry.|should|should to|shoulds|must to|Advice → should.` },
+  { id:"have", icon:"📋", name:"Have (got) to", sub:"Obligation and no obligation", kind:"lines",
+    lines:`I ___ get up early tomorrow. I've got an exam.|have to|has to|must to|have|I + have to.
+She ___ wear a uniform at her school.|has to|have to|has|must to|She + has to.
+We ___ go to school on Saturdays.|don't have to|mustn't|haven't to|doesn't have to|No obligation → don't have to.
+He ___ do the washing-up. His sister does it.|doesn't have to|don't have to|mustn't|hasn't to|He + doesn't have to.
+___ you have to do homework every day?|Do|Have|Are|Must|Question: Do you have to…?
+Does she have to work on Sundays? – No, she ___.|doesn't|don't|hasn't|mustn't|No, she doesn't.
+I've got ___ finish this project today.|to|for|at|in|Have got to + base form.
+You ___ come if you don't want to.|don't have to|mustn't|have to|must|It's optional → don't have to.
+You ___ cheat in exams! It's not allowed.|mustn't|don't have to|haven't to|not must|Not allowed → mustn't.
+They ___ to wear helmets on the building site.|have|has|must|got|They have to.
+My brother ___ to get up at 6 for work.|has|have|must|is|He → has to.
+Did you have to wear a uniform last year? – Yes, I ___.|did|had|have|was|Past: Did you have to…?
+We ___ to finish the project yesterday.|had|have|has|must|Past of have to → had to.
+___ he have to wear glasses?|Does|Do|Has|Is|He → Does he have to…?
+You ___ to bring food. We've got lots.|don't have|mustn't|haven't|doesn't have|No obligation → don't have to.
+I ___ to tidy my room every Saturday.|have|has|must|got|I have to.
+Do we have to wear a tie? – No, you ___.|don't|mustn't|haven't|doesn't|No, you don't.
+Has she got to leave early? – Yes, she ___.|has|have|does|is|Yes, she has.
+You ___ shout. I can hear you!|don't have to|mustn't to|haven't to|have to|Not necessary → don't have to.
+Why ___ we have to go now?|do|does|have|are|Why do we have to…?` },
+  { id:"instr", icon:"🎥", name:"Giving instructions", sub:"Key phrases", kind:"lines",
+    lines:`I'm going to show you ___ to make a paper plane.|how|what|which|that|Show you how to…
+___ you start, wash your hands.|Before|First|After|Step|Before you start…
+You will ___ some scissors and glue.|need|must|have|want to|You will need…
+Make ___ you have all the materials.|sure|certain|safe|right|Make sure = check.
+The first ___ is to cut the paper.|step|thing to|stage of|start|The first step is to…
+The ___ thing you have to do is fold it.|next|after|then|later|The next thing…
+Don't ___ to add your name.|forget|remember|must|need|Don't forget to…
+And that's ___!|it|all it|that|done it|And that's it! = finished.
+It's very important ___ be careful.|to|for|that|of|It's very important to…
+You ___ use a sharp knife. It's dangerous!|mustn't|don't have|haven't|not must|You mustn't…
+Step 2 ___ to add the water.|is|are|be|do|Step 2 is to…
+Remember ___ turn off the oven.|to|for|-|at|Remember to…
+Do it ___ this.|like|as|so|same|… like this.
+You're going to ___ how to make a smoothie.|learn|teach|show|know|You're going to learn how to…
+First, you ___ to wash the fruit.|have|has|must|need|First you have to…
+The final ___ is to decorate it.|step|steps|stage of|thing to|The final step is to…
+___ sure you turn off the light.|Make|Do|Be|Take|Make sure…
+You will need ___ eggs.|two|to two|of two|twos|You will need + noun.
+Next, ___ the milk.|add|adding|to add|added|Instructions: imperative.
+Don't ___ the cake for too long.|cook|cooking|to cook|cooked|Don't + base form.` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`You should drink more water.|You should to drink more water.|You shoulds drink more water.|You should drinking more water.|Should + base form.
+You mustn't use your phone in class.|You don't must use your phone in class.|You mustn't to use your phone in class.|You not must use your phone in class.|Mustn't + base form.
+She has to wear a uniform.|She have to wear a uniform.|She has wear a uniform.|She must to wear a uniform.|She + has to.
+Do you have to get up early?|Have you to get up early?|Do you has to get up early?|Are you have to get up early?|Do + subject + have to…?
+We don't have to go to school on Sunday.|We mustn't to go to school on Sunday.|We haven't to go to school on Sunday.|We doesn't have to go to school on Sunday.|No obligation → don't have to.
+It was a difficult decision.|It was a difficult decide.|It was a difficult deciding.|It was a difficult decition.|decide → decision.
+Can you give me some information?|Can you give me an information?|Can you give me some informations?|Can you give me a informations?|Information is uncountable.
+I had to study a lot yesterday.|I must study a lot yesterday.|I have to studied a lot yesterday.|I had study a lot yesterday.|Past of must / have to → had to.` }
+  ]},
+
+{ n:8, title:"What a year!", tag:"Pronouns, question tags, jobs", icon:"🏆", c1:"#b8860b", c2:"#f2c14e",
+  missions:[
+  { id:"sum", icon:"🏖️", name:"Summer holidays", sub:"explore, improve, repair…", kind:"vocab",
+    pairs:[["arrange","quedar, acordar","A"],["attend","asistir a"],["borrow","pedir prestado"],["contact","contactar"],["build","construir"],["explore","explorar"],["improve","mejorar"],["organize","organizar","A"],["repair","reparar"],["teach","enseñar"]],
+    lines:`I want to ___ my English this summer.|improve|repair|attend|borrow|Improve = make better.
+We're going to ___ a summer camp in July.|attend|teach|repair|build|Attend = go to an event.
+My uncle is going to ___ my old bike.|repair|improve|explore|attend|Repair = fix.
+Let's ___ the caves near the beach.|explore|attend|repair|borrow|Explore = discover a new place.
+I'm going to ___ my little brother to swim.|teach|learn|borrow|attend|Teach someone to do something.
+We ___ a treehouse in the garden.|built|explored|attended|repaired|Build → built.
+Can I ___ your tent for the camping trip?|borrow|lend|attend|teach|Borrow = take for a short time.
+Let's ___ to meet at the beach at 10.|arrange|attend|explore|repair|Arrange to meet = make a plan to meet.` },
+  { id:"jobs", icon:"👩‍🚀", name:"Jobs", sub:"lawyer, baker, engineer…", kind:"jobs",
+    table:[["astronaut","astronauta","travels into space"],["baker","panadero/a","makes bread and cakes"],["builder","albañil, constructor/a","builds houses"],["cook","cocinero/a","prepares food in a restaurant"],["dentist","dentista","looks after your teeth"],["detective","detective","finds out who did a crime"],["engineer","ingeniero/a","designs machines, roads and bridges"],["fashion designer","diseñador/a de moda","creates new clothes"],["hairdresser","peluquero/a","cuts and styles your hair"],["lawyer","abogado/a","helps people with legal problems"],["manager","gerente, director/a","is in charge of a business or team"],["musician","músico/a","plays an instrument"],["police officer","policía","keeps people safe and catches criminals"],["racing driver","piloto de carreras","drives very fast cars in races"],["songwriter","compositor/a","writes songs"],["video games designer","diseñador/a de videojuegos","creates video games"]] },
+  { id:"sch", icon:"🎓", name:"School events", sub:"school trip, sports day…", kind:"vocab",
+    pairs:[["academic achievements","logros académicos"],["end-of-year dance","baile de fin de curso"],["guest speaker talk","charla de un invitado"],["memorable project","proyecto memorable"],["messages and signatures","mensajes y firmas"],["predictions","predicciones"],["recommendations","recomendaciones"],["school competition","concurso escolar"],["school concert","concierto escolar"],["school play","obra de teatro escolar"],["school trip","excursión escolar"],["sports day","día del deporte"],["student awards","premios a estudiantes"]],
+    lines:`We went to a museum on our school ___.|trip|play|dance|award|School trip.
+I was Romeo in the school ___.|play|trip|concert|award|School play = a theatre show.
+On sports ___ we ran races and played games.|day|trip|play|talk|Sports day.
+A famous scientist came to give a guest speaker ___.|talk|play|trip|dance|Guest speaker talk.
+At the end-of-year ___ we danced all night.|dance|play|trip|talk|End-of-year dance.
+She won a student ___ for her science project.|award|trip|dance|play|Award = prize.` },
+  { id:"pron", icon:"🪞", name:"Reflexive & indefinite pronouns", sub:"myself, someone, nothing…", kind:"lines",
+    lines:`I hurt ___ when I was playing football.|myself|me|mine|my self|I → myself.
+She made the cake ___.|herself|himself|itself|her|She → herself.
+We enjoyed ___ at the party.|ourselves|ourself|us|themselves|We → ourselves.
+They painted the room ___.|themselves|theirselves|themself|them|They → themselves.
+Did you do it ___, Tom?|yourself|yourselves|you|yourselfs|You (singular) → yourself.
+Did you all enjoy ___, children?|yourselves|yourself|you|ourselves|You (plural) → yourselves.
+The cat is washing ___.|itself|himself|it|its self|It → itself.
+Is there ___ in the fridge? I'm hungry.|anything|something|nothing|everything|Questions → anything.
+There's ___ at the door. Can you open it?|someone|anyone|no one|everyone|Affirmative → someone.
+I looked everywhere, but I couldn't find it ___.|anywhere|somewhere|nowhere|everywhere|Negative → anywhere.
+___ came to the party. It was empty!|Nobody|Anybody|Somebody|Everybody|Nobody + affirmative verb.
+___ in my class likes music. All of them!|Everyone|Anyone|No one|Someone|Everyone = all the people.
+I've got ___ to do. I'm bored.|nothing|anything|something|everything|Nothing + affirmative verb.
+Let's go ___ different this summer.|somewhere|anywhere|nowhere|everywhere|Somewhere = a place.
+I don't know ___ at this school. I'm new.|anyone|someone|no one|everyone|Negative → anyone.
+___ wants to help. Nobody is free.|No one|Anyone|Someone|Everyone|No one = nobody.
+He looked at ___ in the mirror.|himself|herself|him|hisself|He → himself.
+I've looked ___ for my keys! Where are they?|everywhere|anywhere|nowhere|somewhere|Everywhere = all places.` },
+  { id:"tags", icon:"❓", name:"Question tags", sub:"…, isn't it? / …, didn't you?", kind:"lines",
+    lines:`It's a great school, ___?|isn't it|is it|doesn't it|wasn't it|Affirmative sentence → negative tag.
+You aren't tired, ___?|are you|aren't you|do you|were you|Negative sentence → affirmative tag.
+She likes music, ___?|doesn't she|isn't she|does she|didn't she|Present simple → doesn't.
+They went to the concert, ___?|didn't they|weren't they|did they|don't they|Past simple → didn't.
+You can swim, ___?|can't you|can you|don't you|couldn't you|Can → can't.
+He won't come, ___?|will he|won't he|does he|is he|Won't → will.
+We've finished, ___?|haven't we|have we|didn't we|don't we|Have → haven't.
+It was a fun year, ___?|wasn't it|was it|didn't it|isn't it|Was → wasn't.
+You didn't see the play, ___?|did you|didn't you|do you|were you|Didn't → did.
+I'm late, ___?|aren't I|amn't I|am I not|isn't I|Exception: I am → aren't I?
+Let's take a photo, ___?|shall we|will we|don't we|do we|Let's → shall we?
+There were lots of people, ___?|weren't there|were there|didn't they|wasn't there|There were → weren't there?
+She can't drive, ___?|can she|can't she|does she|could she|Can't → can.
+He's your brother, ___?|isn't he|is he|doesn't he|wasn't he|Is → isn't.
+They haven't finished, ___?|have they|haven't they|did they|do they|Haven't → have.
+You like pizza, ___?|don't you|do you|aren't you|didn't you|Present simple → don't.` },
+  { id:"thx", icon:"🙏", name:"Saying thank you", sub:"Key phrases", kind:"lines",
+    lines:`I'd like to thank you ___ your help.|for|to|of|with|Thank you for…
+I'm very ___ for everything.|grateful|thankful to|gratitude|grate|I'm very grateful.
+I really ___ it.|appreciate|thank|grateful|welcome|I really appreciate it.
+That was so ___ of you.|kind|kindly|nice to|welcome|It was kind of you.
+Thanks a ___!|million|thousand thanks|many|lots|Thanks a million!
+I ___ you one!|owe|thank|give|appreciate|I owe you one = I will help you next time.
+Which is a reply to "Thank you"?|Don't mention it.|I owe you one.|Thanks a lot!|You rock!|Replies: You're welcome / No problem / My pleasure / Don't mention it.
+You're ___ welcome.|very|much|so much|really much|You're very welcome.
+Thanks so much ___ everything.|for|to|of|with|Thanks for everything.
+You're the ___!|best|better|good|most|You're the best!
+My ___.|pleasure|pleased|please|pleasant|My pleasure = you're welcome.
+No ___. I was happy to help.|problem|worry|matter|mention|No problem.
+I'm very grateful ___ your help.|for|to|of|with|Grateful for something.
+That's so nice ___ you.|of|for|to|with|Nice of you.
+Thanks ___ lot!|a|the|so|very|Thanks a lot!
+You ___! Thanks for the present.|rock|rocks|rocked|rocking|You rock! = you're great.
+I can't thank you ___.|enough|very much|so|a lot of|I can't thank you enough.
+It was very ___ of you to help me.|kind|kindness|kindly|kinds|Kind of you.
+Don't ___ it.|mention|say|tell|thank|Don't mention it = you're welcome.
+I'd like ___ thank my teachers.|to|for|-|at|I'd like to thank…` },
+  { id:"fix", icon:"🕵️", name:"Spot the mistake", sub:"Find the correct sentence", kind:"fix", challenge:true,
+    lines:`She taught herself to play the guitar.|She taught her to play the guitar herself self.|She taught sheself to play the guitar.|She taught herselves to play the guitar.|She → herself.
+They enjoyed themselves at the party.|They enjoyed theirselves at the party.|They enjoyed them at the party.|They enjoyed themself at the party.|They → themselves.
+I didn't see anyone in the street.|I didn't see no one in the street.|I didn't see someone in the street.|I didn't saw anyone in the street.|Negative → anyone.
+Nobody knows the answer.|Nobody doesn't know the answer.|Nobody know the answer.|Anybody knows the answer.|Nobody + affirmative verb.
+You're coming to the party, aren't you?|You're coming to the party, are you?|You're coming to the party, don't you?|You're coming to the party, isn't it?|Affirmative → negative tag.
+She didn't call you, did she?|She didn't call you, didn't she?|She didn't call you, does she?|She didn't called you, did she?|Negative → affirmative tag.
+My sister wants to be a lawyer.|My sister wants to be lawyer.|My sister wants be a lawyer.|My sister want to be a lawyer.|Be + a + job.
+Thank you for helping me.|Thank you for help me.|Thank you to helping me.|Thank you for helped me.|Thank you for + -ing.` }
+  ]}
+];
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(arr,n,excl=[])=>shuffle([...new Set(arr)].filter(x=>!excl.includes(x))).slice(0,n);
+const norm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?¿¡,]/g,'').replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/can not/g,'cannot').replace(/n't/g,' not').replace(/'m/g,' am').replace(/'re/g,' are').replace(/'ve/g,' have').replace(/'ll/g,' will').replace(/\s+/g,' ').trim();
+let store={};try{store=JSON.parse(localStorage.getItem('sync2games')||'{}')}catch(e){}
+store.total=store.total||0;store.best=store.best||{};
+const save=()=>{try{localStorage.setItem('sync2games',JSON.stringify(store))}catch(e){}};
+const setStars=()=>{$('#stars').textContent='⭐ '+store.total+' correct answers'};
+
+// ---------- Generadores de preguntas ----------
+const MC=(kick,q,a,d,tip,w)=>({type:'mc',kick,q,a,opts:shuffle([a,...d.slice(0,3)]),tip,w});
+const WR=(kick,q,a,tip)=>({type:'wr',kick,q,a,tip});
+function parseLines(txt){
+  if(!txt)return[];
+  return txt.trim().split('\n').map(l=>{const p=l.split('|');const w=p[0].includes('___')&&p[1].split(' ').length<=3?{kick:'Type the missing word(s)',q:p[0]}:null;return MC('Choose the correct answer',p[0],p[1],[p[2],p[3],p[4]].filter(Boolean),p[5]||'',w)});
+}
+function vocabQs(pairs){
+  const out=[];
+  pairs.forEach(([en,es,g])=>{
+    const others=pairs.filter(p=>p[0]!==en&&(!g||p[2]!==g));
+    out.push(MC('Choose the correct translation',`Choose the correct translation: “${en}”`,es,pick(others.map(p=>p[1]),3,[es]),`${en} = ${es}`));
+    out.push(MC('Choose the English word',`How do you say “${es}” in English?`,en,pick(others.map(p=>p[0]),3,[en]),`${es} = ${en}`,{kick:'Write the word in English',q:`Write in English: “${es}”`}));
+  });
+  return out;
+}
+const regEd=b=>b.endsWith('e')?b+'d':b.endsWith('y')?b.slice(0,-1)+'ied':b+'ed';
+const GEN={
+  lines:m=>parseLines(m.lines),
+  vocab:m=>[...vocabQs(m.pairs),...parseLines(m.lines)],
+  opposites:m=>{
+    const out=[];const all=m.pairs.flatMap(p=>[p[0],p[1]]);
+    m.pairs.forEach(([a,b,ea,eb])=>{
+      out.push(MC('Find the opposite',`What's the opposite of “${a}”?`,b,pick(all,3,[a,b]),`${a} ↔ ${b}`));
+      out.push(MC('Find the opposite',`What's the opposite of “${b}”?`,a,pick(all,3,[a,b]),`${b} ↔ ${a}`));
+      out.push(WR('Write the opposite',`Write the opposite: ${a} ↔ ___`,b,`${a} (${ea}) ↔ ${b} (${eb})`));
+    });
+    const tr=m.pairs.flatMap(p=>[[p[0],p[2]],[p[1],p[3]]]);
+    return [...out,...vocabQs(tr),...parseLines(m.lines)];
+  },
+  synonyms:m=>{
+    const out=[];
+    m.pairs.forEach(([w,es,g])=>{
+      const syn=m.pairs.find(p=>p[2]===g&&p[0]!==w);
+      if(syn)out.push(MC('Find the synonym',`Choose a synonym of “${w}”`,syn[0],pick(m.pairs.filter(p=>p[2]!==g).map(p=>p[0]),3),`${w} = ${syn[0]}`));
+    });
+    return [...out,...vocabQs(m.pairs),...parseLines(m.lines)];
+  },
+  agent:m=>{
+    const out=[];const people=m.pairs.map(p=>p[1]),acts=m.pairs.map(p=>p[0]);
+    m.pairs.forEach(([a,p,ea,ep])=>{
+      out.push(MC('Who does it?',`A person who does ${a} is a…`,p,pick(people,3,[p]),`${a} → ${p} (${ep})`));
+      out.push(MC('What do they do?',`What does a ${p} do?`,a,pick(acts,3,[a]),`${p} → ${a}`));
+      out.push(WR('Write the person',`${a} → ___`,p,`${a} (${ea}) → ${p} (${ep})`));
+    });
+    return [...out,...vocabQs(m.pairs.flatMap(x=>[[x[0],x[2]],[x[1],x[3]]]))];
+  },
+  forms:m=>{
+    const out=[];const forms=m.table.map(t=>t[1]);
+    m.table.forEach(([b,f])=>{
+      const d=[...new Set([regEd(b),b,...pick(forms,4,[f])])].filter(x=>x!==f).slice(0,3);
+      out.push(MC('Verb forms',`${m.head} “${b}”?`,f,d,`${b} → ${f}`));
+      out.push(WR('Write the verb form',`${m.head} “${b}”: ___`,f,`${b} → ${f}`));
+    });
+    return [...out,...parseLines(m.lines)];
+  },
+  adverbs:m=>{
+    const out=[];const comps=m.table.map(t=>t[1]),sups=m.table.map(t=>t[2]);
+    m.table.forEach(([a,c,s])=>{
+      out.push(MC('Comparative',`Comparative of “${a}”?`,c,pick([a.endsWith('ly')?a+'er':'more '+a,'most '+a,...comps],3,[c]),`${a} → ${c} → ${s}`));
+      out.push(MC('Superlative',`Superlative of “${a}”?`,s,pick([c,'more '+a,...sups],3,[s]),`${a} → ${c} → ${s}`));
+      out.push(WR('Write the comparative',`${a} → ___ (comparative)`,c,`${a} → ${c}`));
+    });
+    return [...out,...parseLines(m.lines)];
+  },
+  vnoun:m=>{
+    const out=[];const nouns=m.table.map(t=>t[1]),verbs=m.table.map(t=>t[0]);
+    m.table.forEach(([v,n,ev,en])=>{
+      out.push(MC('Verb → noun',`What's the noun of “${v}”?`,n,pick([v+'ment',v+'tion',...nouns],3,[n]),`${v} (${ev}) → ${n} (${en})`));
+      out.push(MC('Noun → verb',`What's the verb of “${n}”?`,v,pick(verbs,3,[v]),`${n} → ${v}`));
+      out.push(WR('Write the noun',`${v} → ___`,n,`${v} → ${n}`));
+    });
+    return [...out,...vocabQs(m.table.flatMap(t=>[[t[0],t[2]],[t[1],t[3]]])),...parseLines(m.lines)];
+  },
+  fix:m=>m.lines.trim().split('\n').map(l=>{const p=l.split('|');return MC('Spot the mistake','Which sentence is correct?',p[0],[p[1],p[2],p[3]],p[4]||'')}),
+  jobs:m=>{
+    const out=[];const jobs=m.table.map(t=>t[0]);
+    m.table.forEach(([j,es,def])=>{
+      out.push(MC('Which job is it?',`This person ${def}.`,j,pick(jobs,3,[j]),`${j} = ${es}`));
+      out.push(WR('Write the job',`A person who ${def} is a…`,j,`${j} = ${es}`));
+    });
+    return [...out,...vocabQs(m.table.map(t=>[t[0],t[1]]))];
+  }
+};
+const raw=m=>m._r||(m._r=GEN[m.kind](m));
+const toW=q=>q.type==='mc'&&q.w?{type:'wr',kick:q.w.kick,q:q.w.q,a:q.a,tip:q.tip}:q;
+function bank(m,lv=level){
+  if(lv==='std')return m.challenge?[]:raw(m).filter(q=>q.type==='mc');
+  return raw(m).map(toW);
+}
+
+// ---------- State ----------
+let level='std';try{level=localStorage.getItem('sync2level')||'std'}catch(e){}
+let unit=null,count=20,quiz=null,timer=null;
+const LV={std:{name:'Standard',icon:'⭐',desc:'Multiple choice · hints · no time limit'},
+          chal:{name:'Challenge',icon:'🔥',desc:'Type the answers · Spot the mistake · 30-second timer'}};
+const bkey=k=>level+':'+k;
+const missions=u=>u.missions.filter(m=>bank(m).length);
+const ucount=u=>missions(u).reduce((t,m)=>t+bank(m).length,0);
+
+function theme(u){
+  const r=document.documentElement.style;
+  r.setProperty('--c1',u?u.c1:(level==='chal'?'#1b1f3b':'#3157d5'));r.setProperty('--c2',u?u.c2:(level==='chal'?'#e2463c':'#5b8cff'));
+  $('#htitle').textContent=u?`${u.icon} Unit ${u.n} · ${u.title}`:'🎮 English Challenge';
+  $('#hsub').textContent=(u?u.tag:'Choose a unit from your book and complete the missions')+' · '+LV[level].icon+' '+LV[level].name+' level';
+}
+function levelBar(){
+  return `<div class="lv" role="group" aria-label="Level">${Object.entries(LV).map(([k,v])=>`<button class="lvb ${k===level?'on':''}" data-lv="${k}" aria-pressed="${k===level}"><b>${v.icon} ${v.name}</b><small>${v.desc}</small></button>`).join('')}</div>`;
+}
+function bindLevel(re){app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('sync2level',level)}catch(e){}re()})}
+
+function home(){
+  unit=null;theme(null);
+  const total=UNITS.reduce((s,u)=>s+ucount(u),0);
+  app.innerHTML=`${levelBar()}<div class="row" style="margin-top:20px"><div><h2>Choose your unit 📚</h2><p class="sub">${total} questions at ${LV[level].name} level · 8 units</p></div>
+  <button class="go" id="global">🌍 Global exam (all units)</button></div>
+  <div class="grid">${UNITS.map(u=>{const b=store.best[bkey('u'+u.n)];
+  return `<button class="ucard" data-u="${u.n}" style="background:linear-gradient(140deg,${u.c1},${u.c2})">
+  <span class="big">${u.icon}</span><span class="num">UNIT ${u.n}</span><span class="t">${esc(u.title)}</span><span class="es">${esc(u.tag)}</span>
+  <span class="meta">${missions(u).length} missions · ${ucount(u)} questions${b!=null?' · 🏆 '+b+'%':''}</span></button>`}).join('')}</div>`;
+  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{location.hash='unit-'+b.dataset.u});
+  $('#global').onclick=()=>start(null,'global');
+  bindLevel(home);
+}
+
+function unitView(u){
+  unit=u;theme(u);quiz=null;
+  const opts=[10,15,20,30,40,0];
+  app.innerHTML=`${levelBar()}<div class="row" style="margin-top:20px"><div><h2>Choose your mission 🚀</h2><p class="sub">Practise one topic or take the full unit exam.</p></div>
+  <div class="row"><label class="sel">Questions per game <select id="cnt">${opts.map(o=>`<option value="${o}" ${o===count?'selected':''}>${o?o+' questions':'All available'}</option>`).join('')}</select></label>
+  <button class="back" id="bk">← Units</button></div></div>
+  <div class="grid">${u.missions.map((m,i)=>{const n=bank(m).length;if(!n)return'';const b=store.best[bkey('u'+u.n+m.id)];return `<button class="card${m.challenge?' hot':''}" data-m="${i}"><span class="ic">${m.icon}</span><b>${esc(m.name)}</b><small>${esc(m.sub)}</small><span class="meta">${n} questions in the bank${b!=null?' · 🏆 '+b+'%':''}</span></button>`}).join('')}
+  <button class="card exam" data-m="exam"><span class="ic">🏆</span><b>Final exam</b><small>Questions from every mission</small><span class="meta">All the unit${store.best[bkey('u'+u.n)]!=null?' · 🏆 '+store.best[bkey('u'+u.n)]+'%':''}</span></button></div>`;
+  $('#cnt').onchange=e=>{count=+e.target.value};
+  $('#bk').onclick=()=>{location.hash=''};
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(u,b.dataset.m));
+  bindLevel(()=>unitView(u));
+}
+
+function start(u,mi){
+  let qs,name,icon,key;
+  if(mi==='global'){qs=UNITS.flatMap(x=>missions(x).flatMap(m=>shuffle(bank(m)).slice(0,8)));name='Global exam';icon='🌍';key='global';}
+  else if(mi==='exam'){qs=missions(u).flatMap(m=>shuffle(bank(m)).slice(0,10));name='Final exam · Unit '+u.n;icon='🏆';key='u'+u.n;}
+  else{const m=u.missions[mi];qs=bank(m);name=m.name;icon=m.icon;key='u'+u.n+m.id;}
+  let n=count||qs.length;
+  if(mi==='global'||mi==='exam')n=count?Math.max(count,30):qs.length;
+  qs=shuffle(qs).slice(0,Math.min(n,qs.length)).map(q=>q.type==='mc'?{...q,opts:shuffle(q.opts)}:{...q});
+  quiz={u,mi,qs,i:0,ok:0,streak:0,best:0,miss:[],name,icon,key};
+  ask();
+}
+
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function ask(){
+  stopTimer();
+  const z=quiz,q=z.qs[z.i];
+  const qtext=esc(q.q).replace('___','<span class="gap"></span>');
+  app.innerHTML=`<div class="qtop"><span class="tag">${z.icon} ${esc(z.name)} · ${LV[level].icon} ${LV[level].name}</span><span class="tag" id="st"></span></div>
+  <div class="bar"><i style="width:${z.i/z.qs.length*100}%"></i></div>
+  ${level==='chal'?'<div class="clock"><i id="clk"></i><span id="sec">30</span></div>':''}
+  <div class="kicker">${esc(q.kick.toUpperCase())}</div><div class="q">${qtext}</div>
+  ${q.type==='mc'?`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>`
+  :`<form class="write" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…"><button class="go">Check</button></form>`}
+  <div class="fb" id="fb"></div><div class="next"><button class="back" id="quit">Quit</button><button class="go" id="nx" hidden>Next →</button></div>`;
+  status();
+  $('#quit').onclick=()=>{stopTimer();quiz=null;unit?unitView(unit):home()};
+  if(q.type==='mc')app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.o,b));
+  else{const i=$('#wi');i.focus();$('#wf').onsubmit=e=>{e.preventDefault();if(i.value.trim())answer(i.value,i)}}
+  if(level==='chal'){
+    const T=30,t0=Date.now();
+    timer=setInterval(()=>{const left=Math.max(0,T-(Date.now()-t0)/1000);$('#clk').style.width=(left/T*100)+'%';$('#sec').textContent=Math.ceil(left);
+      $('#clk').parentNode.classList.toggle('low',left<8);
+      if(left<=0){stopTimer();answer(null,null)}},200);
+  }
+}
+function status(){const z=quiz;$('#st').textContent=`Question ${z.i+1} of ${z.qs.length} · ${z.ok} correct${z.streak>1?' · 🔥 '+z.streak:''}`}
+
+function answer(v,el){
+  const z=quiz,q=z.qs[z.i];if(q.done)return;q.done=1;stopTimer();
+  const good=v!=null&&norm(v)===norm(q.a);
+  if(q.type==='mc')app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.o===q.a)b.classList.add('ok');else if(b===el)b.classList.add('bad')});
+  else{const i=$('#wi');i.classList.add(good?'ok':'bad');i.readOnly=true;app.querySelector('#wf .go').disabled=true}
+  const fb=$('#fb');
+  if(good){z.ok++;z.streak++;z.best=Math.max(z.best,z.streak);store.total++;save();setStars();fb.className='fb ok';
+    fb.innerHTML=`✅ <b>${z.streak>2?'Streak of '+z.streak+'!':['Correct!','Well done!','Great!','Perfect!','Brilliant!'][Math.floor(Math.random()*5)]}</b> ${q.tip?esc(q.tip):''}`;
+    const st=$('#stars');st.classList.remove('streak');void st.offsetWidth;st.classList.add('streak')}
+  else{z.streak=0;z.miss.push({q:q.q,a:q.a,v:v==null?'(time\'s up)':v});fb.className='fb bad';
+    fb.innerHTML=`${v==null?'⏰ <b>Time\'s up!</b> ':'❌ '}<b>The correct answer is: ${esc(q.a)}</b>${q.tip?'<br>'+esc(q.tip):''}`}
+  status();
+  const nx=$('#nx');nx.hidden=false;nx.textContent=z.i+1<z.qs.length?'Next →':'See results 🏁';nx.focus();
+  nx.onclick=()=>{z.i++;z.i<z.qs.length?ask():results()};
+}
+
+function results(){
+  stopTimer();
+  const z=quiz,pct=Math.round(z.ok/z.qs.length*100),k=bkey(z.key);quiz=null;
+  if(store.best[k]==null||pct>store.best[k])store.best[k]=pct;save();
+  const st=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const msg=pct===100?'Perfect score! You\'re a star 🚀':pct>=90?'Excellent work!':pct>=70?'Very good! You\'ve nearly got it.':pct>=50?'Good, but you can do better. Try again!':'Keep practising: check your mistakes and try again.';
+  app.innerHTML=`<div class="res"><div class="kicker">${z.icon} ${esc(z.name.toUpperCase())} · ${LV[level].icon} ${LV[level].name.toUpperCase()}</div>
+  <div class="score">${z.ok}/${z.qs.length}</div><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <h2>${pct}% · ${msg}</h2><p class="sub">Best streak: 🔥 ${z.best}</p>
+  ${level==='std'&&pct>=80?'<p class="sub"><b>Ready for more? Try the 🔥 Challenge level!</b></p>':''}
+  <div class="next" style="justify-content:center"><button class="go" id="again">🔄 Play again</button><button class="back" id="miss">🎯 Another mission</button><button class="back" id="hm">🏠 Units</button></div>
+  ${z.miss.length?`<div class="mist"><h2 style="font-size:19px">Check your mistakes</h2>${z.miss.map(m=>`<div>${esc(m.q)}<br><s>${esc(m.v)}</s> → <em>${esc(m.a)}</em></div>`).join('')}</div>`:''}</div>`;
+  $('#again').onclick=()=>start(z.u,z.mi);
+  $('#miss').onclick=()=>z.u?unitView(z.u):home();
+  $('#hm').onclick=()=>{location.hash='';home()};
+}
+
+function route(){
+  stopTimer();quiz=null;
+  const m=location.hash.match(/^#unit-(\d)$/);const u=m&&UNITS.find(x=>x.n===+m[1]);
+  u?unitView(u):home();window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{
+  if(!quiz||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  const k='abcd'.indexOf(e.key.toLowerCase());const n='1234'.indexOf(e.key);const i=k>=0?k:n;
+  const bs=app.querySelectorAll('.opt');if(i>=0&&bs[i]&&!bs[i].disabled)bs[i].click();
+});
+window.addEventListener('hashchange',route);
+setStars();route();
+}
+
+</script>
+</body>
+</html>
